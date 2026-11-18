@@ -13,7 +13,10 @@ GAP, FPS, RATE = 0.3, 30, 44100
 CARDS = {'b01-p1': 'Agents think in streams.\nFront ends get one response.', 'b01-p2': 'AG-UI\n+ Effect 4.1.3', 'b02-p1': 'AG-UI\nAgent–User Interaction protocol\nopen · event-based',
          'b02-p2': 'MCP    agent → tools\nA2A    agent → agent\nAG-UI  agent → human', 'b02-p3': 'RUN_STARTED\nTEXT_MESSAGE_CONTENT\nTOOL_CALL_START\nTOOL_CALL_RESULT\nRUN_FINISHED',
          'b03-p1': 'effect/ai  (experimental)\nAgUiSchema · AgUi · AgUiServer', 'b06-p1': 'One agent.\nReact · terminal · Slack', 'b06-p2': 'Experimental.\nYour agents just learned to talk to people.'}
-guides, session, out = sys.argv[1:4]; here = os.path.dirname(os.path.abspath(__file__)); p = project.load(os.path.dirname(here)); data = script.build(p)[0]; tmp = tempfile.mkdtemp(prefix='watch-')
+guides, session, out = sys.argv[1:4]; here = os.path.dirname(os.path.abspath(__file__));
+if os.path.exists(os.path.join(here, 'coding.callouts.json')):          # highlights are drawn into a copy of the session first
+    marked = tempfile.mkdtemp(prefix='marked-'); subprocess.run([sys.executable, 'visuals/callouts.py', session, os.path.join(here, 'coding.callouts.json'), marked], check=True); session = marked
+p = project.load(os.path.dirname(here)); data = script.build(p)[0]; tmp = tempfile.mkdtemp(prefix='watch-')
 font = lambda size, mono=False: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s-Bold.ttf' % ('Mono' if mono else ''), size)
 
 audio = array.array('h'); slots = []                    # (line id, cue or None, frames)

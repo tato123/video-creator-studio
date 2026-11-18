@@ -5,19 +5,19 @@
    "time": "0:00 to 0:15",
    "lines": [
     {
-     "kind": "vo",
+     "kind": "camera",
      "graphic": "Coding session",
      "frame": "coding:intro1",
-     "note": "notes typed in the editor (stands in until a graphic is designed)",
+     "note": "on camera (intro)",
      "src": [
       0
      ]
     },
     {
-     "kind": "vo",
+     "kind": "camera",
      "graphic": "Coding session",
      "frame": "coding:intro2",
-     "note": "notes typed in the editor (stands in until a graphic is designed)",
+     "note": "on camera (intro)",
      "src": [
       1
      ]
@@ -161,19 +161,19 @@
    "time": "2:00 to 2:15",
    "lines": [
     {
-     "kind": "vo",
+     "kind": "camera",
      "graphic": "Coding session",
      "frame": "coding:close1",
-     "note": "notes typed in the editor (stands in until a graphic is designed)",
+     "note": "on camera (outro)",
      "src": [
       0
      ]
     },
     {
-     "kind": "vo",
+     "kind": "camera",
      "graphic": "Coding session",
      "frame": "coding:close2",
-     "note": "notes typed in the editor (stands in until a graphic is designed)",
+     "note": "on camera (outro)",
      "src": [
       1
      ]

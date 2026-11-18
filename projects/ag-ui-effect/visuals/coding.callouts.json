@@ -1,0 +1,76 @@
+{
+ "effect": [
+  {
+   "from": 0.02,
+   "to": 0.34,
+   "box": [
+    436,
+    449,
+    763,
+    35
+   ],
+   "label": "new in effect 4.1.3 \u00b7 experimental"
+  },
+  {
+   "from": 0.34,
+   "to": 0.66,
+   "box": [
+    436,
+    139,
+    980,
+    66
+   ],
+   "label": "POST a run in, events stream out"
+  },
+  {
+   "from": 0.66,
+   "to": 1.0,
+   "box": [
+    436,
+    511,
+    908,
+    221
+   ],
+   "label": "one layer serves it over HTTP"
+  }
+ ],
+ "what2": [
+  {
+   "from": 0.72,
+   "to": 1.0,
+   "box": [
+    436,
+    449,
+    305,
+    35
+   ],
+   "label": "the last hop"
+  }
+ ],
+ "toolkit": [
+  {
+   "from": 0.6,
+   "to": 1.0,
+   "box": [
+    436,
+    542,
+    763,
+    35
+   ],
+   "label": "always 21 degrees: it's a demo"
+  }
+ ],
+ "serve": [
+  {
+   "from": 0.55,
+   "to": 1.0,
+   "box": [
+    436,
+    1069,
+    763,
+    190
+   ],
+   "label": "serve \u00b7 provide \u00b7 launch"
+  }
+ ]
+}
