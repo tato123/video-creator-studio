@@ -7,19 +7,19 @@
 
 Your agent can call tools, think for ten minutes, and change its mind halfway through. Your front end gets one HTTP response and a loading spinner.
 
-AG-UI fixes that. And as of Effect 4.1.3, you can serve it from Effect in under forty lines.
+The Agent User Interaction protocol fixes that. And as of Effect 4.1.3, you can serve it from Effect in under forty lines.
 
 ## What AG-UI is
 
-AG-UI is the Agent User Interaction protocol: an open, event-based standard for how agents talk to the apps people actually use.
+It is an open, event-based standard for how agents talk to the apps people actually use.
 
-MCP connects an agent to its tools. A2A connects agents to each other. AG-UI is the last hop: agent to human.
+MCP connects an agent to its tools. A2A connects agents to each other. The Agent User Interaction protocol is the last hop: agent to human.
 
 Instead of one big response, the agent streams small typed events. The run started. Here is some text. I am calling a tool. Here is the result. Done.
 
 ## What Effect shipped
 
-Effect 4.1.3 adds three experimental modules under effect/ai. AgUiSchema has the event types. AgUi converts between Effect and the protocol. AgUiServer serves runs over HTTP.
+Effect 4.1.3 adds three experimental modules under effect/ai. One has the event types. One converts between Effect and the protocol. One serves runs over HTTP.
 
 ## Build it
 
@@ -27,7 +27,7 @@ Start with a tool. It gets a name, a schema for its parameters, and a schema for
 
 Put it in a toolkit and write the handler. This one always says twenty-one degrees, because it is a demo.
 
-Now the new part. AgUiServer.agent takes the toolkit, a system prompt, and a cap on model rounds. Then layerHttp mounts it on a route.
+Now the new part. The agent constructor takes the toolkit, a system prompt, and a cap on model rounds. Then layerHttp mounts it on a route.
 
 The browser sends the whole conversation, but its system messages are dropped by default, so nobody rewrites your prompt from dev tools.
 
@@ -43,6 +43,6 @@ Post a run, and the events come back as server-sent events. Run started. A tool 
 
 ## Why it matters
 
-Any AG-UI client can read that stream, so the same agent can sit behind a React app, a terminal, or Slack.
+Any client that speaks the protocol can read that stream, so the same agent can sit behind a React app, a terminal, or Slack.
 
 It is marked experimental, so expect changes. But if you already write Effect, your agents just learned to talk to people.

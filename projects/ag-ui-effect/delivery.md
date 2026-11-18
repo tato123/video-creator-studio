@@ -9,20 +9,19 @@ Your front end gets one HTTP response
 and a loading spinner.
 
 ## b01-p2
-AG-UI fixes that. //
+The Agent User Interaction protocol fixes that. //
 And as of Effect 4.1.3, /
 you can serve it from Effect in
 under forty lines.
 
 ## b02-p1
-AG-UI is the Agent User Interaction protocol: //
-an open, /
+It is an open, /
 event-based standard for how agents talk to the apps people actually use.
 
 ## b02-p2
 MCP connects an agent to its tools. //
 A2A connects agents to each other. //
-AG-UI is the last hop: //
+The Agent User Interaction protocol is the last hop: //
 agent to human.
 
 ## b02-p3
@@ -36,9 +35,9 @@ Done.
 
 ## b03-p1
 Effect 4.1.3 adds three experimental modules under effect/ai. //
-AgUiSchema has the event types. //
-AgUi converts between Effect and the protocol. //
-AgUiServer serves runs over HTTP.
+One has the event types. //
+One converts between Effect and the protocol. //
+One serves runs over HTTP.
 
 ## b04-p1
 Start with a tool. //
@@ -53,7 +52,7 @@ because it is a demo.
 
 ## b04-p3
 Now the new part. //
-AgUiServer.agent takes the toolkit, /
+The agent constructor takes the toolkit, /
 a system prompt, /
 and a cap on model rounds. //
 Then layerHttp mounts it on a route.
@@ -90,7 +89,8 @@ and run finished, /
 with the token count.
 
 ## b06-p1
-Any AG-UI client can read that stream, /
+Any client that speaks the protocol can read
+that stream, /
 so the same agent can sit behind a React app, /
 a terminal, /
 or Slack.
