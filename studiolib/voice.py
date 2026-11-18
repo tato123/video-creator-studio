@@ -76,9 +76,13 @@ def call(path, body=None):
 
 def voices():
     order = {'professional': 0, 'cloned': 1, 'generated': 2}
+    found, token = [], ''
+    for _ in range(10):                           # the list comes in pages; your own voices are not always on the first
+        r = call('/v2/voices?page_size=100' + ('&next_page_token=' + urllib.parse.quote(token) if token else '')); found += r.get('voices') or []; token = r.get('next_page_token') or ''
+        if not r.get('has_more') or not token: break
     rows = [dict(voice_id=v['voice_id'], name=v.get('name') or v['voice_id'], category=v.get('category') or '',
                  tuned=sorted(m for m, st in ((v.get('fine_tuning') or {}).get('state') or {}).items() if st == 'fine_tuned'))
-            for v in call('/v2/voices?page_size=100').get('voices', [])]
+            for v in found]
     return sorted(rows, key=lambda r: (order.get(r['category'], 3), r['name'].lower()))
 
 

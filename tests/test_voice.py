@@ -33,7 +33,7 @@ class Voice(unittest.TestCase):
         pub = voice.save(dict(api_key='test-key', voice_id='pvc123', voice_name='My Own Voice'))
         self.assertTrue(pub['has_key']); self.assertNotIn('api_key', pub); self.assertNotIn('test-key', json.dumps(voice.public()))
         self.assertEqual(oct(os.stat(voice.settings_file()).st_mode & 0o777), '0o600')
-        vs = voice.voices(); self.assertEqual(vs[0]['voice_id'], 'pvc123'); self.assertEqual(vs[0]['tuned'], ['eleven_multilingual_v2'])       # your own voices first
+        vs = voice.voices(); self.assertEqual(len(vs), 2); self.assertEqual(vs[0]['voice_id'], 'pvc123'); self.assertEqual(vs[0]['tuned'], ['eleven_multilingual_v2'])       # your own voices first
         self.assertEqual([m['model_id'] for m in voice.models()], ['eleven_multilingual_v2', 'eleven_flash_v2_5']); self.assertEqual(voice.usage()['limit'], 100000)
         voice.save(dict(forget_key=True)); self.assertFalse(voice.public()['has_key'])
 

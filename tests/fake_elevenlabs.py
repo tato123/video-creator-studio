@@ -32,9 +32,9 @@ class H(BaseHTTPRequestHandler):
         path = self.path.split('?')[0]
         if path == '/_count': return self.out(200, dict(tts=STATE['tts'], texts=STATE['texts'], keys=sorted(STATE['keys'])))
         if self.headers.get('xi-api-key') != 'test-key': return self.out(401, dict(detail=dict(status='invalid_api_key', message='Invalid API key')))
-        if path == '/v2/voices': return self.out(200, dict(voices=[
-            dict(voice_id='premade1', name='Stock Voice', category='premade', fine_tuning=dict(state={})),
-            dict(voice_id='pvc123', name='My Own Voice', category='professional', fine_tuning=dict(state={'eleven_multilingual_v2': 'fine_tuned', 'eleven_turbo_v2_5': 'not_started'}))], has_more=False))
+        if path == '/v2/voices':                  # two pages, the account's own voice on the second
+            if 'next_page_token=page2' not in self.path: return self.out(200, dict(voices=[dict(voice_id='premade1', name='Stock Voice', category='premade', fine_tuning=dict(state={}))], has_more=True, next_page_token='page2'))
+            return self.out(200, dict(voices=[dict(voice_id='pvc123', name='My Own Voice', category='professional', fine_tuning=dict(state={'eleven_multilingual_v2': 'fine_tuned', 'eleven_turbo_v2_5': 'not_started'}))], has_more=False, next_page_token=None))
         if path == '/v1/models': return self.out(200, [dict(model_id='eleven_multilingual_v2', name='Eleven Multilingual v2', can_do_text_to_speech=True, model_rates=dict(character_cost_multiplier=1)),
                                                        dict(model_id='eleven_flash_v2_5', name='Eleven Flash v2.5', can_do_text_to_speech=True, model_rates=dict(character_cost_multiplier=0.5)),
                                                        dict(model_id='scribe_v1', name='Scribe', can_do_text_to_speech=False)])

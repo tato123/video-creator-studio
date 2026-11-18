@@ -49,7 +49,7 @@ function Prompt({ rows, now }: { rows: Row[]; now: Playing | null }) {
         const marked = r.pause > 0 && i < rows.length - 1, z = marked ? pause++ : -1;
         return (
           <div key={i}>
-            {r.words.map((w, k) => { const n = word++; return <span key={k} className={(w.st ? 'st' : '') + (now ? (n < now.word || (n === now.word && now.pause >= 0) ? ' said' : n === now.word ? ' now' : '') : '')}>{w.t} </span>; })}
+            {r.words.map((w, k) => { const n = word++; return <span key={k} className={(w.st ? 'st' : '') + (now ? (n < now.word || (n === now.word && now.pause >= 0) ? ' said' : n === now.word ? ' now' : '') : '')}>{w.t}</span>; }).flatMap((el, k) => (k ? [' ', el] : [el]))}{' '}
             {marked && <span className={'pz' + (now && now.pause === z ? ' now' : '')}><i />{r.pause === 2 && <i />}</span>}
           </div>
         );
