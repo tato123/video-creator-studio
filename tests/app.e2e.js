@@ -121,9 +121,11 @@ const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name
     await rec2.goto(URL + '/recorder/my-test-video'); await rec2.waitForFunction(() => window.__rec && window.__rec.takesDir);
     const [tp] = await Promise.all([ctx.waitForEvent('page'), rec2.click('#btnPrompter')]); tp.on('pageerror', (e) => errors.push('teleprompter: ' + e.message));
     await tp.waitForFunction(() => document.querySelectorAll('#pText .w').length === 17); await rec2.bringToFront();
-    await rec2.keyboard.press('ArrowDown'); await rec2.keyboard.press('l'); await rec2.waitForFunction(() => !document.querySelector('#toast').hidden);
-    check('in the recorder, L never spends: a line without a guide says where to make one', (await rec2.textContent('#toast')).includes('Delivery tab') && (await sent()).tts === 1, await rec2.textContent('#toast'));
-    await rec2.keyboard.press('ArrowUp'); await rec2.keyboard.press('l'); await rec2.waitForFunction(() => window.__rec.guide, null, { timeout: 15000 });
+    await rec2.keyboard.press('ArrowDown'); await rec2.keyboard.press('l'); await rec2.waitForFunction(() => !document.querySelector('#guideNote').hidden);
+    await tp.waitForFunction(() => document.querySelector('#pNext').textContent.includes('no guide for this line'));
+    check('in the recorder, L never spends: a line without a guide says so, with what it would use and a link to where it is made, and the note stays', (await rec2.textContent('#guideNote')).includes('(31 characters)') && (await rec2.getAttribute('#guideNote a', 'href')) === '/p/my-test-video/delivery' && (await sent()).tts === 1 && (await sleep(3600), await rec2.isVisible('#guideNote')), await rec2.textContent('#guideNote'));
+    await rec2.keyboard.press('ArrowUp'); check('the note goes when the line changes', await rec2.isHidden('#guideNote'));
+    await rec2.keyboard.press('l'); await rec2.waitForFunction(() => window.__rec.guide, null, { timeout: 15000 });
     await tp.waitForFunction(() => document.querySelector('#pText .w.now') && document.querySelector('#pPace').textContent.includes('guide voice'), null, { timeout: 15000 });
     await tp.waitForFunction(() => document.querySelectorAll('#pText .w.said').length >= 5, null, { timeout: 15000 });
     check('L plays the guide and the teleprompter follows it word by word', await rec2.evaluate(() => window.__rec.guide.sch.words.length) === 17 && (await rec2.textContent('#btnListen')).includes('Stop the guide') && (await sent()).tts === 1, await tp.textContent('#pPace')); await tp.screenshot({ path: path.join(shots, 'teleprompter-guide.png') });

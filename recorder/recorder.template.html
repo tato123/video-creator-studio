@@ -178,6 +178,7 @@ dialog video{width:100%;border-radius:10px;background:#000;display:block}
         <button id="btnListen" class="btn" hidden>Hear this line<kbd>L</kbd></button>
       </div>
       <div id="status" class="status"></div>
+      <div id="guideNote" class="banner" hidden></div>
       <div class="devices">
         <label>Camera<select id="selCam"></select></label>
         <label>Microphone<select id="selMic"></select></label>
@@ -490,8 +491,8 @@ function main() {
   }
 
   /* ---------- navigation */
-  function move(d) { if (S.phase !== 'idle') return; stopGuide(); S.li = Math.max(0, Math.min(LINES.length - 1, S.li + d)); render(); sync(); }
-  function goBeat(bi) { if (S.phase !== 'idle') return; stopGuide(); S.li = LINES.findIndex((l) => l.bi === bi); render(); sync(); }
+  function move(d) { if (S.phase !== 'idle') return; stopGuide(); guideNote(''); S.li = Math.max(0, Math.min(LINES.length - 1, S.li + d)); render(); sync(); }
+  function goBeat(bi) { if (S.phase !== 'idle') return; stopGuide(); guideNote(''); S.li = LINES.findIndex((l) => l.bi === bi); render(); sync(); }
   function setPace(patch) { Object.assign(S.pace, patch); S.pace.wpm = Math.max(100, Math.min(260, Math.round(+S.pace.wpm || PACE0.wpm)));
     try { localStorage.setItem(KEY + 'pace', JSON.stringify({ on: S.pace.on, wpm: S.pace.wpm, marks: S.pace.marks })); } catch (e) { /* ignore */ } drawPace(); sync(); }
   function command(c) {
@@ -504,23 +505,32 @@ function main() {
 
   /* ---------- guide voice: hear how the line should sound. Guides are made in the app (Delivery tab); here they are only played. */
   const G = { audio: null, busy: false };
+  function guideNote(html) { S.note = html ? html.replace(/<[^>]+>/g, '') : ''; const n = $('#guideNote'); n.innerHTML = html || ''; n.hidden = !html; sync(); }
   function stopGuide() { const a = G.audio; G.audio = null; if (a) { a.onended = a.onerror = a.onplaying = null; a.pause(); } if (S.guide) { S.guide = null; render(); sync(); } }
   async function listen() {
     if (G.audio || G.busy) { stopGuide(); return; }
     if (S.phase !== 'idle') return;
-    if (!API) { toast('Guide audio plays when the recorder is opened from the studio app.'); return; }
-    const { p } = cur(), li = S.li, at = API + '/voice/' + encodeURIComponent(p.id); G.busy = true;
+    if (!API) { guideNote('Guide audio plays when the recorder is opened from the studio app.'); return; }
+    const { p } = cur(), li = S.li, at = API + '/voice/' + encodeURIComponent(p.id); G.busy = true; guideNote('');
+    const link = (tab, label) => '<a href="' + esc((window.STUDIO_BACK || '/').replace(/record$/, tab)) + '" target="_blank" style="color:inherit;font-weight:650">' + label + '</a>';
     try {
-      const st = await (await fetch(API + '/voice')).json(), ln = st.lines && st.lines[p.id];
-      if (!ln || !ln.paid) { toast(st.settings && st.settings.has_key && st.settings.voice_id ? 'No guide for this line yet. Make it in the Delivery tab of the app.' : 'No guide voice is set up yet. See Voice settings in the app.'); return; }
+      const r0 = await fetch(API + '/voice'), st = await r0.json().catch(() => ({})), ln = st.lines && st.lines[p.id];
+      if (!r0.ok) throw new Error(st.error || 'the app answered ' + r0.status + '. If the app was updated, quit it and start it again');
+      if (!ln || !ln.paid) {
+        const made = Object.values(st.lines || {}).filter((x) => x.paid).length;
+        guideNote(!(st.settings && st.settings.has_key && st.settings.voice_id) ? 'No guide voice is set up yet. Add your ElevenLabs key and pick a voice in <a href="/voice" target="_blank" style="color:inherit;font-weight:650">Guide voice settings</a>.'
+          : !ln ? 'This line is free-form, so it has no guide.'
+          : 'There is no guide for this line yet' + (made ? '' : ', or for any other') + '. The recorder only plays guides; they are made in the ' + link('delivery', 'Delivery tab') + ': "Make guide" on this line (' + ln.chars + ' characters), or "Make the missing guides" for the whole script (' + st.missing_chars + ' characters). Then press L again.');
+        return;
+      }
       const r = await fetch(at, { method: 'POST' }), g = await r.json();            // already paid for: found, or reshaped to the current pauses and pace
       if (!r.ok) throw new Error(g.error || 'the app answered ' + r.status);
       if (S.li !== li || S.phase !== 'idle') return;
       const a = new Audio(at + '.wav?k=' + g.key); G.audio = a;
       a.onplaying = () => { if (G.audio !== a) return; S.guide = { li, at: Date.now() - a.currentTime * 1000, sch: LIB.guideSchedule(p.phr, g), voice: g.voice_name || 'guide voice' }; render(); sync(); };
-      a.onended = stopGuide; a.onerror = () => { stopGuide(); toast('The guide audio could not be played.'); };
+      a.onended = stopGuide; a.onerror = () => { stopGuide(); guideNote('The guide audio could not be played.'); };
       await a.play();
-    } catch (e) { stopGuide(); toast('Could not play the guide: ' + e.message); } finally { G.busy = false; }
+    } catch (e) { stopGuide(); guideNote('Could not play the guide: ' + esc(e.message) + '.'); } finally { G.busy = false; }
   }
 
   /* ---------- takes: play, use, remove */
@@ -561,7 +571,7 @@ function main() {
       const d = document.createElement('div'); d.className = 'piece' + (idx === S.li ? ' cur' : '');
       d.innerHTML = '<div class="meta"><span class="chip ' + (p.kind === 'vo' ? 'vo' : '') + '">' + esc(kindLabel(p)) + '</span>' + (p.note ? '<span style="color:var(--faint);font-size:12px">' + esc(p.note) + '</span>' : '') +
         '<span class="tick ' + (using ? 'yes' : '') + '">' + (using ? 'using take ' + (ts.indexOf(using) + 1) : 'not recorded') + '</span></div><p>' + esc(p.text) + '</p>' + (p.frame && THUMBS[p.frame] ? '<img alt="" src="' + THUMBS[p.frame] + '">' : '');
-      d.onclick = () => { if (S.phase === 'idle') { if (idx !== S.li) stopGuide(); S.li = idx; render(); sync(); } };
+      d.onclick = () => { if (S.phase === 'idle') { if (idx !== S.li) { stopGuide(); guideNote(''); } S.li = idx; render(); sync(); } };
       if (ts.length) {
         const row = document.createElement('div'); row.className = 'tks'; row.innerHTML = '<span class="lbl">Takes:</span>';
         ts.forEach((t, k) => {
@@ -597,7 +607,7 @@ function main() {
   function sync() {
     if (!S.pw || S.pw.closed) return;
     const { p } = cur();
-    S.pw.postMessage({ src: 'cm-rec', type: 'state', li: S.li, phase: S.phase, countdown: S.countdown, goAt: S.goAt, ready: !!S.stream, taken: lineTakes(p.id).length, pace: S.pace, d: LIB.sylDur(TOT(), S.pace), lastTake: S.last, guide: S.guide }, '*');
+    S.pw.postMessage({ src: 'cm-rec', type: 'state', li: S.li, phase: S.phase, countdown: S.countdown, goAt: S.goAt, ready: !!S.stream, taken: lineTakes(p.id).length, pace: S.pace, d: LIB.sylDur(TOT(), S.pace), lastTake: S.last, guide: S.guide, note: S.note || '' }, '*');
   }
   function openPrompter() {
     if (S.pw && !S.pw.closed) { S.pw.focus(); return; }
@@ -687,8 +697,9 @@ function prompter() {
     const c = $('#pCount'); c.hidden = P.phase !== 'countdown'; c.textContent = 'Start in ' + P.countdown;
     const lead = P.phase === 'recording' ? '<b>Space saves this take.</b> ' : P.phase === 'countdown' ? '' : P.phase === 'finishing' ? '<b>Saving...</b> '
       : !P.ready ? '<b>Turn on the camera in the recorder window.</b> ' : '<b>Space records this line' + (P.taken ? ' again (' + P.taken + (P.taken === 1 ? ' take' : ' takes') + ' so far)' : '') + '.</b> ';
+    const gn = P.note && P.phase === 'idle' ? '<span style="color:#F2B84B">' + esc(P.note) + '</span> ' : '';
     const lt = P.lastTake && P.phase === 'idle' ? '<span style="color:#C9A552">Last take: ' + esc(P.lastTake.text) + '.</span> ' : '';
-    $('#pNext').innerHTML = lead + lt + (nx ? 'Next · ' + esc(kindLabel(nx.p)) + ': ' + esc(nx.p.text) : 'This is the last line.');
+    $('#pNext').innerHTML = gn || lead + lt + (nx ? 'Next · ' + esc(kindLabel(nx.p)) + ': ' + esc(nx.p.text) : 'This is the last line.');
     const th = $('#pThumb'); if (p.kind === 'vo' && p.frame && THUMBS[p.frame]) { th.src = THUMBS[p.frame]; th.hidden = false; } else th.hidden = true;
     fit();
   }

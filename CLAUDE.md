@@ -98,6 +98,9 @@ Jonathan a short before/after sample to approve before processing a whole video.
   old model. Decisions that depend on the last change read it from a ref (`want` in `Voice.tsx`), not from state.
 - Two requests for the same line (a second click, the app and a `voice --all` run) would each pay; `fetch_raw` takes a
   lock file per text and the second request waits for the first one's answer.
+- A message that explains why nothing happened must stay on screen. "Hear this line" with no guide made yet showed a
+  three-second toast and Jonathan read it as broken; it is now a note that stays until the line changes, says what the
+  guide would use and links to where it is made.
 - huggingface.co was unreachable from the cloud session that built this, so alignment uses PocketSphinx, not Whisper.
   Nothing has checked the words actually spoken against the script.
 
