@@ -2,7 +2,8 @@
  "workspace": "../demo",
  "film_as": "agui-effect",
  "blank": [
-  "src/agent.ts"
+  "src/agent.ts",
+  "notes.md"
  ],
  "env": {
   "NODE_OPTIONS": "--import ${session}/standin-anthropic.mjs",
@@ -13,6 +14,61 @@
   1080
  ],
  "steps": [
+  {
+   "cue": "intro1"
+  },
+  {
+   "open": "notes.md"
+  },
+  {
+   "type": "# agents vs. front ends\n\nagent:      calls tools, thinks for minutes, changes its mind\nfront end:  one HTTP response and a spinner\n",
+   "by": "line",
+   "each": 0.5,
+   "hold": 0.6
+  },
+  {
+   "cue": "intro2"
+  },
+  {
+   "type": "\nfix:        AG-UI  +  effect@4.1.3\n",
+   "by": "line",
+   "each": 0.5,
+   "hold": 0.6
+  },
+  {
+   "cue": "what1"
+  },
+  {
+   "type": "\n## AG-UI = Agent-User Interaction protocol\n\nopen, event-based: how agents talk to the apps people use\n",
+   "by": "line",
+   "each": 0.5,
+   "hold": 0.6
+  },
+  {
+   "cue": "what2"
+  },
+  {
+   "type": "\nMCP     agent -> tools\nA2A     agent -> agent\nAG-UI   agent -> human\n",
+   "by": "line",
+   "each": 0.5,
+   "hold": 0.6
+  },
+  {
+   "cue": "what3"
+  },
+  {
+   "type": "\nevents:  RUN_STARTED\n         TEXT_MESSAGE_CONTENT\n         TOOL_CALL_START\n         TOOL_CALL_RESULT\n         RUN_FINISHED\n",
+   "by": "line",
+   "each": 0.5,
+   "hold": 0.6
+  },
+  {
+   "cue": "effect"
+  },
+  {
+   "open": "node_modules/effect/src/ai/AgUiServer.ts",
+   "hold": 1.0
+  },
   {
    "cue": "tool"
   },
@@ -105,6 +161,33 @@
    "until": "RUN_FINISHED",
    "cps": 34,
    "hold": 2.5
+  },
+  {
+   "cue": "close1"
+  },
+  {
+   "keys": "Control+J"
+  },
+  {
+   "open": "notes.md"
+  },
+  {
+   "keys": "Control+End"
+  },
+  {
+   "type": "\n## same agent, any client\n\nReact app  \u00b7  terminal  \u00b7  Slack\n",
+   "by": "line",
+   "each": 0.5,
+   "hold": 0.6
+  },
+  {
+   "cue": "close2"
+  },
+  {
+   "type": "\nstatus: experimental (expect changes)\n",
+   "by": "line",
+   "each": 0.5,
+   "hold": 1.0
   }
  ]
 }
