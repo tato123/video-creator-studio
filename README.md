@@ -1,17 +1,35 @@
 # video-creator-studio
 
-Tools for making a talking video from a script: a per-line recorder with a teleprompter, a cutter that trims every take and
-lays animated graphics under the voice-over lines, and a finishing pass for sound and colour. One project folder per video.
+A local web app for making a talking video from a script: a projects page, script and delivery editors, a per-line
+recorder with a teleprompter, a cutter that trims every take and lays animated graphics under the voice-over lines, and a
+finishing pass for sound and colour. One project folder per video. Everything runs on your own machine.
+
+## The app
+
+Double-click **Video Creator Studio.command**, or run `./studio app`. It starts a small server on this machine and opens
+http://localhost:4780.
+
+- **Projects.** Every project this machine knows, with how far along it is. *New project* creates a folder anywhere you
+  choose; *Add existing folder* turns a folder into a project without touching what is in it; *Remove* only takes it off the list.
+- **Script** and **Delivery.** Edit what you say and how you say it. The delivery editor shows each line the way the
+  teleprompter will, and refuses a change that alters the words.
+- **Record.** Set the pace and open the recorder. Takes are saved straight into the project; no folder to pick, and because
+  the page is served from localhost Chrome lists all your microphones and cameras.
+- **Edit** and **Finish.** Run each step, or all of them, and watch the log while it works.
+- **Results.** Play the finished videos and show them in Finder.
+
+The server is the only thing that touches your disk, ffmpeg and the tools; it listens on 127.0.0.1 and answers only its own
+pages. The same steps are available as `./studio` commands (below) for scripting.
 
 ## Set up
 
 ```
-make setup      # Python packages, Node packages, the Chromium that Playwright drives
-make test       # unit tests, then the recorder driven in a headless browser
+make setup      # Python packages, Node packages, the Chromium that Playwright drives, and the built interface
+make test       # unit tests, the recorder and the whole app driven in a headless browser
 ```
 
-You also need `ffmpeg` on the path. Project commands (`new`, `add`, `list`, `use`, `info`, `marks`, `recorder`) work with
-plain Python 3.8+ and nothing else installed.
+You also need `ffmpeg` on the path. The app itself and the project commands (`new`, `add`, `list`, `use`, `info`, `marks`,
+`recorder`) need only Python 3.8+; the edit, sound and graphics steps need the packages `make setup` installs.
 
 ## Projects
 
@@ -72,13 +90,15 @@ live outside the repository, in `~/Movies/code_mode/takes`.
 ## What is where
 
 ```
-studio            the command line                 studiolib/     projects, script parsing, delivery marks (standard library only)
+app/              the interface: React + TypeScript (Vite). `npm run dev` in app/ for hot reload against a running `./studio app --no-open`
+studiolib/        projects, script parsing, delivery marks, and server.py, the local server behind the app (standard library only)
+studio            the command line; `./studio app` starts the app
 recorder/         recorder template, lib.js (pace and take measurement), tests
 edit/             analyze, align, plan, render (films graphics), cut
 polish/           voice clean-up (lab, voice, full) and colour looks (grade)
 background/       experiments: cut the speaker out and add things behind him (matte, design, layers, comp)
 projects/         projects that live in this repository
-tests/            unit tests
+tests/            unit tests and app.e2e.js, the end-to-end test of the app
 ```
 
 `CLAUDE.md` has the working rules, the checks to run after a change, and the things learned the hard way.

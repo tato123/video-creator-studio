@@ -25,13 +25,23 @@ def thumbnails(folder):
     return out
 
 
-def build(p, out=None, data_out=None):
+def page(p, api=None, parts=None):
+    """The recorder as one HTML string. With api (the studio app's address for this project) the page saves takes through
+    the app instead of asking for a folder."""
     data, problems, drafted = script.build(p)
     if problems: raise SystemExit('The script and its marks do not line up:\n  ' + '\n  '.join(problems))
     thumbs = thumbnails(os.path.join(p.graphics, 'out'))
     js = lambda o: json.dumps(o, ensure_ascii=False).replace('</', '<\\/')
     html = project.read(os.path.join(HERE, 'recorder.template.html'))
     html = html.replace('/*LIB*/', project.read(os.path.join(HERE, 'lib.js'))).replace('__SCRIPT_JSON__', js(data)).replace('__THUMBS_JSON__', js(thumbs))
+    if api:
+        html = html.replace('<script id="script-data"', '<script>window.STUDIO_API=%s;window.STUDIO_BACK=%s;window.STUDIO_TAKES=%s;</script>\n<script id="script-data"' % (js(api), js('/p/' + p.name + '/record'), js(p.takes)), 1)
+    if parts is not None: parts.update(data=data, drafted=drafted, thumbs=thumbs)
+    return html
+
+
+def build(p, out=None, data_out=None):
+    parts = {}; html = page(p, parts=parts); data, drafted, thumbs = parts['data'], parts['drafted'], parts['thumbs']
     out = out or os.path.join(p.root, 'recorder.html')
     with open(out, 'w') as fh: fh.write(html)
     if data_out:

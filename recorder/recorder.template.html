@@ -154,6 +154,7 @@ dialog video{width:100%;border-radius:10px;background:#000;display:block}
 <div id="main" hidden>
   <header>
     <div class="brand"><b id="brandTitle" style="font-weight:650"></b><span>recorder</span></div>
+    <a id="backLink" class="btn" style="text-decoration:none" hidden>&larr; Project</a>
     <div class="spacer"></div>
     <div id="folderState"></div>
     <button id="btnFolder" class="btn">Choose project folder</button>
@@ -194,7 +195,7 @@ dialog video{width:100%;border-radius:10px;background:#000;display:block}
       </div>
       <div class="help">
         <ol>
-          <li><b>Choose project folder.</b> Takes are saved in a <span style="font-family:var(--mono)">takes</span> folder inside it. Choose the same folder again whenever you reopen this page; your earlier takes come back.</li>
+          <li id="helpFolder"><b>Choose project folder.</b> Takes are saved in a <span style="font-family:var(--mono)">takes</span> folder inside it. Choose the same folder again whenever you reopen this page; your earlier takes come back.</li>
           <li><b>Open teleprompter</b> and drag that window under your camera or onto another screen.</li>
           <li>Press <b>Space</b> to record the highlighted line. After the countdown, read it, then press <b>Space</b> again: the take is saved and the next line is ready.</li>
           <li>Flubbed it? Press <b>Esc</b> to throw the take away, or save it and press <b>Up</b> to record the line again.</li>
@@ -236,6 +237,11 @@ const fmt = (s) => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + Strin
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const ALL = LINES.map((l) => l.p), TOT = () => LIB.totals(ALL);
 const KEY = 'vcs-' + (DATA.name || 'project') + '-';                 // settings are kept per project
+const API = window.STUDIO_API || '';                 // set when the studio app serves this page: takes are saved by the app, straight into the project
+// the app's takes folder, shaped like the folder handle the browser gives for a folder on disk
+const serverDir = (base) => ({ getFileHandle: async (name) => ({
+  createWritable: async () => { let data = null; return { write: async (d) => { data = d; }, close: async () => { const r = await fetch(base + encodeURIComponent(name), { method: 'PUT', body: data }); if (!r.ok) throw new Error('the app answered ' + r.status); } }; },
+  getFile: async () => { const r = await fetch(base + encodeURIComponent(name)); if (!r.ok) throw new Error('not found'); return r.blob(); } }) });
 const PACE0 = { on: true, wpm: DATA.pace.wpm, marks: true, short: DATA.pace.short, long: DATA.pace.long };
 const loadPace = () => { const p = Object.assign({}, PACE0); try { const j = JSON.parse(localStorage.getItem(KEY + 'pace') || '{}'); ['on', 'wpm', 'marks'].forEach((k) => { if (k in j) p[k] = j[k]; }); } catch (e) { /* defaults */ } return p; };
 const kindLabel = (p) => p.kind === 'vo' ? 'Voice over · ' + p.graphic : 'On camera';
@@ -269,7 +275,7 @@ function main() {
   window.__rec = S; // for debugging from the console
   const now = () => (performance.now() - S.t0) / 1000;
   const cur = () => LINES[S.li];
-  const canFS = 'showDirectoryPicker' in window;
+  const canFS = !!API || 'showDirectoryPicker' in window;
 
   /* ---------- small UI helpers */
   let toastTimer = 0;
@@ -290,8 +296,8 @@ function main() {
 
   /* ---------- project folder */
   async function writeFile(dir, name, data) { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(data); await w.close(); }
-  async function setDir(h) {
-    S.dir = h; S.takesDir = await h.getDirectoryHandle('takes', { create: true });
+  async function setDir(h) { S.dir = h; S.takesDir = await h.getDirectoryHandle('takes', { create: true }); await openTakes(); }
+  async function openTakes() {
     try {
       const j = JSON.parse(await (await (await S.takesDir.getFileHandle('takes.json')).getFile()).text());
       if (Array.isArray(j.takes)) S.takes = j.takes;
@@ -301,7 +307,7 @@ function main() {
     render(); sync();
   }
   async function chooseFolder() {
-    if (S.phase !== 'idle') return;
+    if (S.phase !== 'idle' || API) return;
     if (!canFS) { toast('This browser cannot save to a folder. Takes will download instead.'); return; }
     try {
       const h = await window.showDirectoryPicker({ id: (DATA.name || 'studio').replace(/[^a-z0-9_-]/gi, '').slice(0, 30) || 'studio', mode: 'readwrite', startIn: 'videos' });
@@ -518,9 +524,9 @@ function main() {
       d.innerHTML = '<span class="n">' + bt.n + '</span><span class="t">' + esc(bt.title) + '</span><span class="s ' + (got === all ? 'done' : got ? 'part' : '') + '">' + (got === all ? 'ok' : got + '/' + all) + '</span>';
       d.onclick = () => goBeat(i); nav.appendChild(d);
     });
-    $('#folderState').innerHTML = S.dir ? 'Saving to <b>' + esc(S.dir.name) + '/takes</b> · ' + linesDone + ' of ' + LINES.length + ' lines recorded'
+    $('#folderState').innerHTML = S.dir ? 'Saving to <b>' + esc(S.dir.name) + (API ? '' : '/takes') + '</b> · ' + linesDone + ' of ' + LINES.length + ' lines recorded'
       : (canFS ? 'No folder connected: takes will download' : 'Takes will download');
-    const bf = $('#btnFolder'); bf.textContent = S.dir ? 'Change folder' : 'Choose project folder'; bf.disabled = busy || !canFS; bf.classList.toggle('ok', !S.dir && canFS);
+    const bf = $('#btnFolder'); bf.textContent = S.dir ? 'Change folder' : 'Choose project folder'; bf.disabled = busy || !canFS; bf.classList.toggle('ok', !S.dir && canFS); bf.hidden = !!API;
     $('#beatTitle').textContent = 'Beat ' + b.n + ': ' + b.title;
     $('#beatSub').textContent = b.pieces.filter((p) => pickOf(p.id)).length + ' of ' + b.pieces.length + ' lines recorded · ' + b.time;
     const box = $('#pieces'); box.innerHTML = '';
@@ -603,6 +609,11 @@ function main() {
   if (!navigator.mediaDevices || !window.MediaRecorder) banner('This browser cannot record here. Open this file in Google Chrome.');
   else if (!canFS) banner('This browser cannot save straight into a folder, so each take will download instead. Chrome saves into the folder you choose.');
   (async () => {
+    if (API) {                                                       // served by the studio app: no folder to choose
+      S.dir = { name: window.STUDIO_TAKES || 'the project' }; S.takesDir = serverDir(API + '/takes/'); $('#helpFolder').hidden = true;
+      const bl = $('#backLink'); bl.href = window.STUDIO_BACK || '/'; bl.hidden = false;
+      await openTakes().catch((e) => banner('Could not reach the studio app: ' + e.message));
+    }
     if (!canFS) { try { const j = JSON.parse(localStorage.getItem(KEY + 'takes') || 'null'); if (j && Array.isArray(j.takes)) { S.takes = j.takes; S.picks = j.picks || {}; } } catch (e) { /* ignore */ } }
     render();
     try { const p = await navigator.permissions.query({ name: 'camera' }); if (p.state === 'granted') startStream(); } catch (e) { /* ask on click instead */ }

@@ -5,6 +5,11 @@ from . import project, script
 STUDIO = project.STUDIO
 HELP = """studio: record, cut and finish talking videos, one project folder per video.
 
+The app
+  studio app [--port 4780] [--no-open]             start the web app: projects page, editors, recorder, edit and finishing steps
+
+The same things from the command line
+
 Projects (a project is any folder; the studio keeps a list of the ones it knows)
   studio new <folder> [--title T] [--takes PATH]   create a project folder with a starter script
   studio add <folder>                              put an existing folder in the list (made into a project if it is not one)
@@ -64,6 +69,9 @@ def main(argv=None):
     if not argv or argv[0] in ('help', '-h', '--help'): print(HELP); return
     cmd, rest = argv[0], argv[1:]
 
+    if cmd == 'app':
+        ap = argparse.ArgumentParser(prog='studio app'); ap.add_argument('--port', type=int, default=4780); ap.add_argument('--no-open', action='store_true'); a = ap.parse_args(rest)
+        from . import server; server.serve(a.port, not a.no_open); return
     if cmd in ('new', 'add'):
         ap = argparse.ArgumentParser(prog='studio ' + cmd); ap.add_argument('folder'); ap.add_argument('--title', default=''); ap.add_argument('--name', default=''); ap.add_argument('--takes', default='')
         a = ap.parse_args(rest); was = project.is_project(os.path.abspath(os.path.expanduser(a.folder)))

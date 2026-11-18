@@ -2,6 +2,7 @@
 .studio/
 # dependencies and downloaded models
 node_modules
+app/dist
 models
 __pycache__/
 *.pyc

@@ -27,6 +27,7 @@ for pid, tid in (log.get('picks') or {}).items():          # the newer recorder 
 
 HOP = 0.01
 def envelope(path):
+    os.makedirs('wav', exist_ok=True)
     wav = os.path.join('wav', os.path.basename(path).replace('.webm', '.wav'))
     if not os.path.exists(wav):
         subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', path, '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', wav], check=True)

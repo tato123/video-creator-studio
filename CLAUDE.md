@@ -5,7 +5,16 @@ automatic cut with animated graphics, sound and colour finishing. Read `README.m
 
 ## Layout and rules
 
-- `studiolib/` is standard library only. Project commands must keep working on a bare Python 3.8+.
+- The product is the **web app**: `studiolib/server.py` (local server, standard library) plus `app/` (React + TypeScript,
+  built by Vite into `app/dist`, which the server serves). Jonathan wants to work in the app, not on the command line; the
+  `studio` commands stay as the layer the app runs underneath. A feature is not done until it is reachable in the app.
+- The interface talks to the machine only through the server. Every endpoint is listed at the top of `server.py` and has
+  a typed wrapper in `app/src/api.ts`; change both together. The server binds 127.0.0.1 and checks Host and Origin.
+- Long work runs as a job: `POST /api/p/<name>/jobs {step}` starts `studio <step>` as a subprocess, the page polls the log.
+  One job per project at a time. New steps go in `commands()` in `server.py` and in the step list in `app/src/Steps.tsx`.
+- The recorder is still one self-contained page. Served by the app (`/recorder/<name>`) it gets `window.STUDIO_API` and
+  saves takes through the server; opened as a file it asks for a folder as before. Keep both working.
+- `studiolib/` is standard library only. The app and the project commands must keep working on a bare Python 3.8+.
 - A **project** is any folder with `studio.project.json`. Tools never hard-code paths: they call
   `studiolib.project.current()` and use `P.takes`, `P.edit`, `P.out`, `P.path('work', ...)`. The command line sets
   `STUDIO_PROJECT`, `STUDIO_HOME` and `STUDIO_EDIT` for the scripts it runs. `STUDIO_TAKES`, `STUDIO_OUT` and
@@ -23,7 +32,9 @@ automatic cut with animated graphics, sound and colour finishing. Read `README.m
 
 ```
 ./studio help                         all commands
-make test                             unit tests + recorder in headless Chromium (simulated camera and mic)
+./studio app                          the app at http://localhost:4780 (--port, --no-open)
+make app                              rebuild the interface after changing app/src (tsc --noEmit, then vite build)
+make test                             unit tests + recorder + the whole app in headless Chromium (simulated camera and mic)
 python3 -m unittest discover -s tests unit tests only
 ```
 
@@ -34,6 +45,7 @@ Do not report a change as working until the matching check has run.
 | You changed | Run |
 |---|---|
 | `studiolib/`, the command line | `make test-py` |
+| `studiolib/server.py`, anything in `app/` | `make test-app`; look at the screenshots it writes |
 | the recorder template, `lib.js`, `recorder/build.py` | `make test-recorder`; look at the screenshots it writes |
 | take measurement in `lib.js` (`analyze`) | also `recorder/tests/readout_truth.py` + `readout_check.js` against a project with takes, and compare with the figures in README |
 | `edit/analyze.py`, `align.py`, `plan.py` | rerun them on `code-mode`; `edit/*.json` must come out unchanged unless the change was meant to alter them (`git diff`) |
@@ -63,6 +75,13 @@ Jonathan a short before/after sample to approve before processing a whole video.
   recorder does not store the handle.
 - `decodeAudioData` does decode the audio of a WebM take with video in it; the take readout relies on that.
 - Without a connected folder the first Space only shows a warning; tests press it twice.
+- In the app, data fetched once goes stale: files change on disk, takes arrive from the recorder tab. A project page
+  reloads when a tab opens, when a job ends and when the window regains focus.
+- A reload or a slow response must never replace what someone is typing. It happened twice: the folder dialog, and the
+  pace and delivery editors, where coming back to the window wiped unsaved edits. Local edits are reset only when the
+  saved value itself changes; `tests/app.e2e.js` checks this.
+- A tool must create the folders it writes into: `analyze` failed on every new project until it made `edit/wav` itself.
+  The end-to-end test found it; the Code Mode project never could, because its folders already existed.
 - huggingface.co was unreachable from the cloud session that built this, so alignment uses PocketSphinx, not Whisper.
   Nothing has checked the words actually spoken against the script.
 
@@ -87,6 +106,9 @@ a short pause per item. Never change, add or drop a word: `./studio marks` compa
 - Graphics (`projects/code-mode/graphics/`) are specific to that video. The shared look (palette, terminal window, tags) in
   `frames_build.py` could become a studio library.
 - Graphics need the Inter font installed; JetBrains Mono comes from `node_modules`.
-- Marks are edited in `delivery.md` and the recorder rebuilt. Editing them by clicking in the teleprompter would be nicer.
+- Marks are edited as text in the app's Delivery tab, with a live preview. Clicking a word to stress it would be nicer.
+- The app has no page yet for the background experiments, for choosing between takes (that is in the recorder), or for a
+  project's pronunciation and syllable settings (edit `studio.project.json`).
+- Steps that need all lines recorded fail with the tool's own error when some are missing; the app could say which.
 - The take readout pairs pauses with marks by position, not by recognising words. A local speech recogniser would make it exact.
 - `background/` is an experiment: it has no command of its own (`./studio run background/matte.py ...`) and no tests.
