@@ -20,7 +20,8 @@ event-based standard for how agents talk to the apps people actually use.
 
 ## b02-p2
 MCP connects an agent to its tools. //
-A2A connects agents to each other. //
+The Agent to Agent protocol links agents
+to each other. //
 The Agent User Interaction protocol is the last hop: //
 agent to human.
 

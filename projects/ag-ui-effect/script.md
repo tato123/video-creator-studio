@@ -13,7 +13,7 @@ The Agent User Interaction protocol fixes that. And as of Effect 4.1.3, you can 
 
 It is an open, event-based standard for how agents talk to the apps people actually use.
 
-MCP connects an agent to its tools. A2A connects agents to each other. The Agent User Interaction protocol is the last hop: agent to human.
+MCP connects an agent to its tools. The Agent to Agent protocol links agents to each other. The Agent User Interaction protocol is the last hop: agent to human.
 
 Instead of one big response, the agent streams small typed events. The run started. Here is some text. I am calling a tool. Here is the result. Done.
 
