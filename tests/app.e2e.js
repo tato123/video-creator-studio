@@ -96,7 +96,8 @@ const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name
       && !JSON.stringify(await get('/api/voice')).includes('test-key') && !(await page.content()).includes('test-key') && await page.inputValue('[data-panel=key] input') === '', (await page.textContent('[data-panel=key] .chip')));
     await page.selectOption('[data-panel=voice] select >> nth=1', 'eleven_flash_v2_5'); await page.waitForFunction(async () => (await (await fetch('/api/voice')).json()).model_id === 'eleven_flash_v2_5');
     await page.selectOption('[data-panel=voice] select >> nth=0', 'pvc123'); await page.waitForFunction(async () => (await (await fetch('/api/voice')).json()).voice_id === 'pvc123');
-    const vs = await get('/api/voice');
+    const vs = await get('/api/voice'); await page.waitForSelector('[data-panel=voice] .chip.good');
+    check('the page says choices are kept as they are made', (await page.textContent('[data-panel=voice] .chip.good')) === 'saved' && (await page.textContent('[data-panel=voice]')).includes('There is no save button'));
     check('choosing a professional voice moves to a model it is fine-tuned for', vs.voice_name === 'My Own Voice' && vs.model_id === 'eleven_multilingual_v2' && (await page.locator('[data-panel=voice] select >> nth=1 >> option:checked').textContent()).includes('fine-tuned for this voice'), vs.model_id);
     check('the account\'s characters used and left are shown', (await page.textContent('[data-panel=cost] .usage')).includes('of 100,000') && (await sent()).tts === 0, await page.textContent('[data-panel=cost] .usage')); await shot('voice');
     await page.goto(URL + '/p/my-test-video/delivery'); await page.waitForSelector('[data-line=b01-p1] .listen button');

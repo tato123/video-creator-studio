@@ -5,8 +5,8 @@ import { JobPanel, useJob } from './Steps';
 
 const KIND: Record<string, string> = { professional: 'professional clone', cloned: 'instant clone', generated: 'designed voice' };
 // shown when the key may not list models: the ones ElevenLabs offers for text to speech at the time of writing
-const KNOWN: VoiceModel[] = [['eleven_multilingual_v2', 'Eleven Multilingual v2'], ['eleven_v3', 'Eleven v3'], ['eleven_turbo_v2_5', 'Eleven Turbo v2.5'], ['eleven_flash_v2_5', 'Eleven Flash v2.5']].map(([model_id, name]) => ({ model_id, name, cost: 1 }));
-const PREFER = ['eleven_multilingual_v2', 'eleven_v3', 'eleven_turbo_v2_5', 'eleven_flash_v2_5'];
+const KNOWN: VoiceModel[] = [['eleven_v4', 'Eleven v4'], ['eleven_multilingual_v2', 'Eleven Multilingual v2'], ['eleven_v3', 'Eleven v3'], ['eleven_turbo_v2_5', 'Eleven Turbo v2.5'], ['eleven_flash_v2_5', 'Eleven Flash v2.5']].map(([model_id, name]) => ({ model_id, name, cost: 1 }));
+const PREFER = ['eleven_v4', 'eleven_multilingual_v2', 'eleven_v3', 'eleven_turbo_v2_5', 'eleven_flash_v2_5'];
 
 /** Guide voice settings: the ElevenLabs key (kept on this computer), and which voice and model read the guides. */
 export function VoicePage() {
@@ -18,6 +18,7 @@ export function VoicePage() {
   const [notes, setNotes] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [kept, setKept] = useState(false);
 
   // a key can be limited to some permissions, so each question is asked on its own and the page works with what it gets
   const ask = useCallback(async () => {
@@ -33,7 +34,7 @@ export function VoicePage() {
 
   // what was last asked for, ahead of the server's answer: a choice made right after another must see the first one
   const want = useRef<Partial<VoiceSettings>>({});
-  const save = async (patch: Parameters<typeof api.saveVoice>[0]) => { setError(''); Object.assign(want.current, patch); try { const x = await api.saveVoice(patch); setS(x); return x; } catch (e) { setError((e as Error).message); return null; } };
+  const save = async (patch: Parameters<typeof api.saveVoice>[0]) => { setError(''); Object.assign(want.current, patch); try { const x = await api.saveVoice(patch); setS(x); if (!('api_key' in patch) && !patch.forget_key) setKept(true); return x; } catch (e) { setError((e as Error).message); return null; } };
   const saveKey = async () => { const x = await save({ api_key: key }); setKey(''); if (x?.has_key) ask(); };
   const pickVoice = (id: string) => {
     const v = voices.find((x) => x.voice_id === id), patch: Parameters<typeof api.saveVoice>[0] = { voice_id: id, voice_name: v?.name || id };
@@ -66,7 +67,7 @@ export function VoicePage() {
         </div>
 
         <div className="panel" data-panel="voice">
-          <div className="bar2"><h3 className="grow">Voice and model</h3>{s.has_key && <button className="btn" disabled={busy} onClick={ask}>{busy ? 'Asking…' : 'Refresh'}</button>}</div>
+          <div className="bar2"><h3 className="grow">Voice and model</h3>{kept && <span className="chip good">saved</span>}{s.has_key && <button className="btn" disabled={busy} onClick={ask}>{busy ? 'Asking…' : 'Refresh'}</button>}</div>
           {notes.map((n) => <div key={n} className="note">{n}</div>)}
           <div className="fields">
             <label className="grow">Voice
@@ -82,6 +83,7 @@ export function VoicePage() {
               </select></label>
           </div>
           {untuned && <div className="note">{voice!.name} is not fine-tuned for {model?.name || s.model_id}{voice!.tuned.length ? '. It is for: ' + voice!.tuned.join(', ') : ' (ElevenLabs lists no finished fine-tune for it yet)'}. On other models it may sound less like you.</div>}
+          <p className="dim small keptNote">There is no save button here: each choice is kept the moment you make it, for every project on this computer.</p>
           <details className="adv"><summary>Use a voice by its ID</summary>
             <VoiceId s={s} save={save} /></details>
           <div className="checks">

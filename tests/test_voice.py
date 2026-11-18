@@ -20,7 +20,7 @@ class Voice(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix='studio-voice-'); os.environ['STUDIO_REGISTRY'] = os.path.join(self.tmp, 'reg', 'projects.json')
         os.environ['ELEVENLABS_BASE_URL'] = 'http://127.0.0.1:%d' % self.srv.server_address[1]; os.environ.pop('ELEVENLABS_API_KEY', None)
-        self.p = project.create(os.path.join(self.tmp, 'p')); fake.STATE.update(tts=0, texts=[], refuse_context=False, no_timing=False, calls=0, delay=0.0)
+        self.p = project.create(os.path.join(self.tmp, 'p')); fake.STATE.update(tts=0, texts=[], refuse_context=False, no_timing=False, calls=0, delay=0.0, ways=[])
         with open(self.p.path('script'), 'w') as fh: fh.write('## B1\nIt runs a command, then stops to read the output. It opens a file.\n\nSet retryPolicy to 2.1.\n')
         with open(self.p.path('delivery'), 'w') as fh: fh.write('## b01-p1\nIt runs a **command**, /\nthen **stops** to read the output. //\nIt opens a file.\n\n## b01-p2\nSet **retryPolicy** to 2.1.\n')
         self.p.cfg['spoken'] = {'2.1': 'two point one'}; self.p.save(); self.p = project.load(self.p.root)
@@ -34,7 +34,7 @@ class Voice(unittest.TestCase):
         self.assertTrue(pub['has_key']); self.assertNotIn('api_key', pub); self.assertNotIn('test-key', json.dumps(voice.public()))
         self.assertEqual(oct(os.stat(voice.settings_file()).st_mode & 0o777), '0o600')
         vs = voice.voices(); self.assertEqual(len(vs), 2); self.assertEqual(vs[0]['voice_id'], 'pvc123'); self.assertEqual(vs[0]['tuned'], ['eleven_multilingual_v2'])       # your own voices first
-        self.assertEqual([m['model_id'] for m in voice.models()], ['eleven_multilingual_v2', 'eleven_flash_v2_5']); self.assertEqual(voice.usage()['limit'], 100000)
+        self.assertEqual([m['model_id'] for m in voice.models()], ['eleven_multilingual_v2', 'eleven_flash_v2_5', 'eleven_v4']); self.assertEqual(voice.usage()['limit'], 100000)
         voice.save(dict(forget_key=True)); self.assertFalse(voice.public()['has_key'])
 
     def test_a_wrong_key_is_reported_plainly(self):
@@ -110,6 +110,20 @@ class Voice(unittest.TestCase):
         for t in ts: t.join()
         self.assertEqual(fake.STATE['tts'], 1); self.assertEqual(len(got), 2); self.assertEqual(sorted(g['spent'] for g in got)[0], 0)
         self.assertEqual([f for f in os.listdir(self.p.path('work', 'voice', 'raw')) if f.endswith(('.asking', '.part'))], [])
+
+    def test_eleven_v4_goes_through_text_to_dialogue(self):
+        voice.save(dict(api_key='test-key', voice_id='pvc123', model_id='eleven_v4'))
+        g = voice.guide(self.p, 'b01-p1'); self.assertEqual(fake.STATE['ways'], ['dialogue']); self.assertEqual(fake.STATE['tts'], 1)
+        self.assertEqual(len(g['words']), 14); self.assertEqual([round(b - a, 2) for a, b, _ in g['pauses']], [0.25, 0.6])
+
+    def test_a_refused_way_in_falls_back_to_the_other_and_pays_once(self):
+        voice.save(dict(api_key='test-key', voice_id='pvc123', model_id='only_dialogue'))               # an id this code has never heard of
+        g = voice.guide(self.p, 'b01-p1'); self.assertEqual(fake.STATE['ways'], ['speech', 'speech', 'dialogue']); self.assertEqual(fake.STATE['tts'], 1); self.assertEqual(g['spent'], g['chars'])
+        voice.save(dict(model_id='eleven_multilingual_v2')); fake.STATE['ways'] = []
+        voice.guide(self.p, 'b01-p2'); self.assertEqual(fake.STATE['ways'], ['speech'])                  # the older models stay on Text to Speech
+        voice.save(dict(voice_id='nobody')); fake.STATE['ways'] = []
+        with self.assertRaises(voice.VoiceError) as e: voice.guide(self.p, 'b01-p1')
+        self.assertIn('does not know that voice or model', str(e.exception)); self.assertEqual(fake.STATE['tts'], 2)
 
     def test_talk_track(self):
         voice.save(dict(api_key='test-key', voice_id='pvc123'))

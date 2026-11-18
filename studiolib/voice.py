@@ -119,6 +119,38 @@ def chars_for(piece, cfg, s): return len(text_and_spans(sent_tokens(piece, cfg, 
 def raw_key(text, s): return hashlib.sha1(json.dumps([text, s['voice_id'], s['model_id']]).encode()).hexdigest()[:20]
 
 
+DIALOGUE_FIRST = re.compile(r'^eleven_v([4-9]|\d\d)')          # Eleven v4 and later are documented as "available via the Text to Dialogue API"
+
+
+def ask(text, s, before='', after=''):
+    """The one request that costs credits. ElevenLabs has two ways in: Text to Speech (models up to v3) and Text to Dialogue
+    (v3, v4 and later), with the same answer shape. The likelier one for the model is tried first, with the neighbouring
+    lines as context; a refusal (400, 404, 422: nothing is charged) moves on to the same request without context, then to
+    the other way in. Anything else (a bad key, no credits, the network) stops at once."""
+    q = '?output_format=mp3_44100_128'; m = s['model_id']
+    def speech(ctx):
+        b = dict(text=text, model_id=m)
+        if ctx and before: b['previous_text'] = before[-600:]
+        if ctx and after: b['next_text'] = after[:600]
+        return '/v1/text-to-speech/%s/with-timestamps%s' % (urllib.parse.quote(s['voice_id']), q), b
+    def dialogue(ctx):
+        b = dict(inputs=[dict(text=text, voice_id=s['voice_id'])], model_id=m)
+        if ctx and before: b['previous_text'] = before[-100:]                  # this way in allows 100 characters each side
+        if ctx and after: b['future_text'] = after[:100]
+        return '/v1/text-to-dialogue/with-timestamps' + q, b
+    ways = [dialogue, speech] if DIALOGUE_FIRST.match(m) else [speech, dialogue]; tried, last = [], None
+    for way in ways:
+        for ctx in (True, False):
+            req = way(ctx)
+            if req in tried: continue
+            tried.append(req)
+            try: return call(*req)
+            except VoiceError as e:
+                if e.code not in (400, 404, 422): raise
+                last = last or e                  # the first refusal is the one worth showing
+    raise last
+
+
 def fetch_raw(p, text, s, before='', after=''):
     """What ElevenLabs says for this exact text, voice and model. Asked once, then read from the project."""
     d = p.workdir('voice', 'raw'); k = raw_key(text, s); audio, meta = os.path.join(d, k + '.mp3'), os.path.join(d, k + '.json')
@@ -136,14 +168,7 @@ def fetch_raw(p, text, s, before='', after=''):
     if not mine: raise VoiceError('Another request for this line is still running.')
     try:
         if os.path.exists(audio) and os.path.exists(meta): return audio, project.read_json(meta), False
-        body = dict(text=text, model_id=s['model_id'])
-        if before: body['previous_text'] = before[-600:]
-        if after: body['next_text'] = after[:600]
-        url = '/v1/text-to-speech/%s/with-timestamps?output_format=mp3_44100_128' % urllib.parse.quote(s['voice_id'])
-        try: r = call(url, body)
-        except VoiceError as e:                   # some models take no neighbouring text: ask again with the line alone (a refused request costs nothing)
-            if e.code not in (400, 422) or len(body) == 2: raise
-            r = call(url, dict(text=text, model_id=s['model_id']))
+        r = ask(text, s, before, after)
         if not r.get('audio_base64'): raise VoiceError('ElevenLabs answered without audio.')
         al = r.get('alignment') or {}
         if len(al.get('character_start_times_seconds') or []) < 2: al = r.get('normalized_alignment') or {}

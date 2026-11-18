@@ -9,7 +9,7 @@ import array, base64, io, json, math, sys, threading, time, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 RATE, PER = 22050, 0.07
-STATE = dict(tts=0, texts=[], keys=set(), refuse_context=False, no_timing=False, calls=0, delay=0.0)
+STATE = dict(tts=0, texts=[], keys=set(), refuse_context=False, no_timing=False, calls=0, delay=0.0, ways=[])
 
 
 def speak(text):
@@ -37,6 +37,7 @@ class H(BaseHTTPRequestHandler):
             return self.out(200, dict(voices=[dict(voice_id='pvc123', name='My Own Voice', category='professional', fine_tuning=dict(state={'eleven_multilingual_v2': 'fine_tuned', 'eleven_turbo_v2_5': 'not_started'}))], has_more=False, next_page_token=None))
         if path == '/v1/models': return self.out(200, [dict(model_id='eleven_multilingual_v2', name='Eleven Multilingual v2', can_do_text_to_speech=True, model_rates=dict(character_cost_multiplier=1)),
                                                        dict(model_id='eleven_flash_v2_5', name='Eleven Flash v2.5', can_do_text_to_speech=True, model_rates=dict(character_cost_multiplier=0.5)),
+                                                       dict(model_id='eleven_v4', name='Eleven v4', can_do_text_to_speech=True, model_rates=dict(character_cost_multiplier=1)),
                                                        dict(model_id='scribe_v1', name='Scribe', can_do_text_to_speech=False)])
         if path == '/v1/user/subscription': return self.out(200, dict(tier='creator', character_count=1200 + sum(len(t) for t in STATE['texts']), character_limit=100000))
         self.out(404, dict(detail='not found'))
@@ -44,10 +45,19 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}'); STATE['keys'].add(self.headers.get('xi-api-key') or '')
         if self.headers.get('xi-api-key') != 'test-key': return self.out(401, dict(detail=dict(status='invalid_api_key', message='Invalid API key')))
-        if '/v1/text-to-speech/' in self.path and '/with-timestamps' in self.path:
-            if '/pvc123/' not in self.path and '/premade1/' not in self.path: return self.out(404, dict(detail=dict(message='voice not found')))
+        speech = '/v1/text-to-speech/' in self.path and '/with-timestamps' in self.path; dialogue = self.path.startswith('/v1/text-to-dialogue/with-timestamps')
+        if speech or dialogue:
+            voice = body['inputs'][0]['voice_id'] if dialogue else self.path.split('/')[3]
+            if dialogue: body['text'] = body['inputs'][0]['text']
+            STATE['ways'].append('dialogue' if dialogue else 'speech')
+            if voice not in ('pvc123', 'premade1'): return self.out(404, dict(detail=dict(message='voice not found')))
+            # as documented: v4 only through Text to Dialogue; the older models only through Text to Speech here
+            if speech and body.get('model_id', '').startswith('eleven_v4'): return self.out(400, dict(detail=dict(status='unsupported_model', message='This model is available through the Text to Dialogue API.')))
+            if dialogue and not body.get('model_id', '').startswith(('eleven_v3', 'eleven_v4', 'only_dialogue')): return self.out(400, dict(detail=dict(status='unsupported_model', message='This model cannot be used for dialogue.')))
+            if speech and body.get('model_id') == 'only_dialogue': return self.out(422, dict(detail=dict(message='unsupported model')))
+            if dialogue and (len(body.get('previous_text') or '') > 100 or len(body.get('future_text') or '') > 100 or 'next_text' in body): return self.out(422, dict(detail=dict(message='previous_text and future_text take at most 100 characters')))
             STATE['calls'] += 1; time.sleep(STATE['delay'])
-            if STATE['refuse_context'] and ('previous_text' in body or 'next_text' in body): return self.out(422, dict(detail=dict(message='previous_text is not supported by this model')))
+            if STATE['refuse_context'] and ('previous_text' in body or 'next_text' in body or 'future_text' in body): return self.out(422, dict(detail=dict(message='previous_text is not supported by this model')))
             STATE['tts'] += 1; STATE['texts'].append(body['text']); audio, al = speak(body['text'])
             if STATE['no_timing']: al = None
             return self.out(200, dict(audio_base64=base64.b64encode(audio).decode(), alignment=al, normalized_alignment=al))

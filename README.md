@@ -89,6 +89,9 @@ guides* does the rest of the script in one run and joins everything into `out/ta
   option). The answer comes back with the time of every character and is kept in the project (`work/voice/raw/`). From
   that, on this machine: the speech is brought to the pacer's pace without changing its pitch, and every marked pause is
   set to its exact length by adding or removing silence at the quietest point between the two words.
+- **Which door.** ElevenLabs has two endpoints with the same answer shape: Text to Speech (models up to v3) and Text to
+  Dialogue (v3, v4 and later). Eleven v4 is asked through Text to Dialogue first; if either refuses, which costs nothing,
+  the other is tried.
 - **What it costs.** A line's characters, once. Listening again, changing a pause length or changing the pace is free. A
   line is sent again only if its words, the voice or the model change, or if different words are bold while capitals are
   on. The page shows the character count before anything is sent, and the account's usage where the key allows reading it.

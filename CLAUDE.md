@@ -114,7 +114,10 @@ a short pause per item. Never change, add or drop a word: `./studio marks` compa
 - Background additions (neon sign, light bar, shelf, plants: `background/`) are **kept for future videos but must be
   offered, not applied**: his editor may not like them. The layout in `background/design.py` is measured for his room and
   camera position and needs redoing for another setup.
-- For hearing how a line should sound he chose **ElevenLabs with his own fine-tuned voice** first (November 2026). Free
+- For hearing how a line should sound he chose **ElevenLabs with his own fine-tuned voice** first (November 2026). His
+  saved choice is his professional clone on `eleven_v4`, which ElevenLabs documents as "available via the Text to Dialogue
+  API" (`voice.ask()` tries that first for v4; see docs.elevenlabs.io changelog 2026-09-28). v4 has no speed or style
+  setting and no SSML; none is sent. Free
   local voices (the Mac's system voice, Kokoro, Chatterbox) were discussed as other engines and not built.
 - He likes the pacing and graphics of cut 1; the edit plan for `code-mode` should not change without him asking.
 
