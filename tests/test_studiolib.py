@@ -23,6 +23,14 @@ class Base(unittest.TestCase):
         return subprocess.run([sys.executable, os.path.join(ROOT, 'studio')] + list(args), capture_output=True, text=True, env=dict(os.environ))
 
 
+class PlanThatDoesNotFit(Base):
+    def test_a_plan_for_another_script_is_reported_not_a_crash(self):
+        p = project.create(os.path.join(self.tmp, 'v')); put(p.path('script'), '## One\nOnly paragraph.\n')
+        put(p.path('lines'), json.dumps({'beats': {'1': {'lines': [{'kind': 'vo', 'src': [0]}, {'kind': 'vo', 'src': [1]}]}, '2': {'lines': [{'kind': 'camera', 'src': [0]}]}}}))
+        data, problems, _ = script.build(project.load(p.root))
+        self.assertEqual(len(data['beats'][0]['pieces']), 1); self.assertTrue(any('paragraph 2' in x and 'has 1 paragraph' in x for x in problems), problems); self.assertTrue(any('beat 2' in x and 'has 1 beat' in x for x in problems), problems)
+
+
 class Projects(Base):
     def test_new_project_is_any_folder(self):
         folder = os.path.join(self.tmp, 'somewhere', 'My Next Video')

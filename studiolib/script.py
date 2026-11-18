@@ -88,6 +88,12 @@ def build(project):
         bp = plan.get(str(n)) or {}
         title = bp.get('title') or re.sub(r'^B\d+[\s:.\-]*', '', heading).strip() or 'Beat %d' % n
         specs = bp.get('lines') or [{'kind': 'camera', 'src': [i]} for i in range(len(paras))]
+        # a plan written for another version of the script must not crash the page: say what does not fit and fall back to one line a paragraph
+        bad = [sp for sp in specs if not isinstance(sp.get('src'), list) or not sp['src'] or not all(isinstance(v, int) for v in sp['src']) or not 0 <= sp['src'][0] < len(paras) or len(sp['src']) not in (1, 3)]
+        if bad:
+            problems.append('beat %d ("%s"): the line plan asks for paragraph %s, but this beat of the script has %d paragraph%s. The plan was ignored for this beat.' % (
+                n, title, ', '.join(str(sp.get('src', ['?'])[0] + 1 if isinstance(sp.get('src'), list) and sp['src'] and isinstance(sp['src'][0], int) else '?') for sp in bad), len(paras), '' if len(paras) == 1 else 's'))
+            specs = [{'kind': 'camera', 'src': [i]} for i in range(len(paras))]
         pieces = []
         for i, sp in enumerate(specs, 1):
             src = sp['src']
@@ -114,6 +120,8 @@ def build(project):
     pace = cfg['pace']
     data = dict(title=project.title, name=project.name, source=cfg.get('source', ''), rev=cfg.get('rev', 1),
                 pace=dict(wpm=pace['wpm'], short=pace['short_pause'], long=pace['long_pause']), beats=beats)
+    extra = sorted(k for k in plan if not (k.isdigit() and 1 <= int(k) <= len(beats_src)))
+    if extra: problems.append('the line plan has beat%s %s, but the script has %d beat%s (each starts with a "## " heading)' % ('s' if len(extra) > 1 else '', ', '.join(extra), len(beats_src), '' if len(beats_src) == 1 else 's'))
     return data, problems, drafted
 
 
