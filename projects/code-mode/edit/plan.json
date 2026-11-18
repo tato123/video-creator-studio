@@ -1,0 +1,6588 @@
+[
+ {
+  "id": "b01-p1",
+  "beat": 1,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b01-t1.webm",
+  "cut_in": 3.9,
+  "frames": 326,
+  "first": 4.1,
+  "last": 14.57,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "If you watch Claude Code work, there's a rhythm to it. It runs a command, then stops to read the output. It opens a file, then stops to read that. It makes an edit, and stops again.",
+  "words": [
+   [
+    "if",
+    0.2,
+    0.35
+   ],
+   [
+    "you",
+    0.35,
+    0.47
+   ],
+   [
+    "watch",
+    0.47,
+    0.79
+   ],
+   [
+    "claude",
+    0.79,
+    1.18
+   ],
+   [
+    "code",
+    1.18,
+    1.37
+   ],
+   [
+    "work",
+    1.37,
+    1.84
+   ],
+   [
+    "there's",
+    1.84,
+    2.1
+   ],
+   [
+    "a",
+    2.1,
+    2.18
+   ],
+   [
+    "rhythm",
+    2.18,
+    2.57
+   ],
+   [
+    "to(3)",
+    2.57,
+    2.79
+   ],
+   [
+    "it",
+    2.79,
+    3.13
+   ],
+   [
+    "it",
+    3.13,
+    3.28
+   ],
+   [
+    "runs",
+    3.28,
+    3.5
+   ],
+   [
+    "a",
+    3.5,
+    3.55
+   ],
+   [
+    "command",
+    3.55,
+    4.08
+   ],
+   [
+    "then",
+    4.08,
+    4.35
+   ],
+   [
+    "stops",
+    4.35,
+    4.96
+   ],
+   [
+    "to",
+    4.96,
+    5.08
+   ],
+   [
+    "read(2)",
+    5.08,
+    5.26
+   ],
+   [
+    "the(2)",
+    5.26,
+    5.38
+   ],
+   [
+    "output",
+    5.38,
+    5.83
+   ],
+   [
+    "it",
+    6.21,
+    6.33
+   ],
+   [
+    "opens",
+    6.33,
+    6.68
+   ],
+   [
+    "a",
+    6.68,
+    6.71
+   ],
+   [
+    "file",
+    6.71,
+    7.37
+   ],
+   [
+    "then",
+    7.37,
+    7.55
+   ],
+   [
+    "stops",
+    7.55,
+    7.89
+   ],
+   [
+    "to(3)",
+    7.89,
+    7.99
+   ],
+   [
+    "read(2)",
+    7.99,
+    8.19
+   ],
+   [
+    "that",
+    8.19,
+    8.69
+   ],
+   [
+    "it",
+    8.69,
+    8.81
+   ],
+   [
+    "makes",
+    8.81,
+    9.1
+   ],
+   [
+    "an(2)",
+    9.1,
+    9.19
+   ],
+   [
+    "edit",
+    9.19,
+    9.62
+   ],
+   [
+    "and(2)",
+    9.62,
+    9.78
+   ],
+   [
+    "stops",
+    9.78,
+    10.22
+   ],
+   [
+    "again",
+    10.22,
+    10.67
+   ]
+  ],
+  "at": 0
+ },
+ {
+  "id": "b01-p2",
+  "beat": 1,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b01-t2.webm",
+  "cut_in": 3.85,
+  "frames": 266,
+  "first": 3.97,
+  "last": 12.51,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "Code Mode changes that rhythm. It's a new experimental feature where, instead of asking for tool calls one at a time, Claude writes a piece of JavaScript that makes them.",
+  "words": [
+   [
+    "code",
+    0.12,
+    0.33
+   ],
+   [
+    "mode",
+    0.33,
+    0.59
+   ],
+   [
+    "changes(2)",
+    0.59,
+    1.09
+   ],
+   [
+    "that",
+    1.09,
+    1.36
+   ],
+   [
+    "rhythm",
+    1.36,
+    1.73
+   ],
+   [
+    "it's",
+    2.03,
+    2.18
+   ],
+   [
+    "a",
+    2.18,
+    2.24
+   ],
+   [
+    "new(2)",
+    2.24,
+    2.42
+   ],
+   [
+    "experimental",
+    2.42,
+    2.99
+   ],
+   [
+    "feature",
+    2.99,
+    3.41
+   ],
+   [
+    "where",
+    3.41,
+    3.68
+   ],
+   [
+    "instead",
+    3.68,
+    4.01
+   ],
+   [
+    "of",
+    4.01,
+    4.28
+   ],
+   [
+    "asking",
+    4.28,
+    4.75
+   ],
+   [
+    "for(2)",
+    4.75,
+    4.89
+   ],
+   [
+    "tool",
+    4.89,
+    5.15
+   ],
+   [
+    "calls",
+    5.15,
+    5.53
+   ],
+   [
+    "one",
+    5.53,
+    5.75
+   ],
+   [
+    "at",
+    5.75,
+    5.85
+   ],
+   [
+    "a",
+    5.85,
+    5.89
+   ],
+   [
+    "time",
+    5.89,
+    6.31
+   ],
+   [
+    "claude",
+    6.31,
+    6.66
+   ],
+   [
+    "writes",
+    6.66,
+    7.06
+   ],
+   [
+    "a",
+    7.06,
+    7.11
+   ],
+   [
+    "piece",
+    7.11,
+    7.38
+   ],
+   [
+    "of",
+    7.38,
+    7.45
+   ],
+   [
+    "javascript",
+    7.45,
+    8.01
+   ],
+   [
+    "that(2)",
+    8.01,
+    8.11
+   ],
+   [
+    "makes",
+    8.11,
+    8.39
+   ],
+   [
+    "them(2)",
+    8.39,
+    8.64
+   ]
+  ],
+  "at": 10.867
+ },
+ {
+  "id": "b01-p3",
+  "beat": 1,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b01-t3.webm",
+  "cut_in": 3.79,
+  "frames": 169,
+  "first": 3.91,
+  "last": 9.09,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "In this video: how it works, how to turn it on, and the limits you should know about first.",
+  "words": [
+   [
+    "in",
+    0.12,
+    0.25
+   ],
+   [
+    "this",
+    0.25,
+    0.44
+   ],
+   [
+    "video",
+    0.44,
+    0.91
+   ],
+   [
+    "how",
+    0.91,
+    1.3
+   ],
+   [
+    "it",
+    1.3,
+    1.37
+   ],
+   [
+    "works",
+    1.37,
+    1.79
+   ],
+   [
+    "how",
+    1.79,
+    2.14
+   ],
+   [
+    "to(2)",
+    2.14,
+    2.21
+   ],
+   [
+    "turn",
+    2.21,
+    2.44
+   ],
+   [
+    "it",
+    2.44,
+    2.59
+   ],
+   [
+    "on(2)",
+    2.59,
+    2.85
+   ],
+   [
+    "and",
+    2.85,
+    2.97
+   ],
+   [
+    "the",
+    2.97,
+    3.16
+   ],
+   [
+    "limits(2)",
+    3.16,
+    3.75
+   ],
+   [
+    "you",
+    3.75,
+    3.97
+   ],
+   [
+    "should",
+    3.97,
+    4.17
+   ],
+   [
+    "know",
+    4.17,
+    4.43
+   ],
+   [
+    "about",
+    4.43,
+    4.73
+   ],
+   [
+    "first",
+    4.73,
+    5.3
+   ]
+  ],
+  "at": 19.733
+ },
+ {
+  "id": "b02-p1",
+  "beat": 2,
+  "kind": "vo",
+  "graphic": "Graphic 1",
+  "frame": "mg1_compare",
+  "file": "b02-t1.webm",
+  "cut_in": 3.86,
+  "frames": 276,
+  "first": 4.06,
+  "last": 12.9,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "Here's the usual loop. Claude asks for a tool call, like a search. Claude Code runs it, and Claude reads the result before it decides what to do next.",
+  "words": [
+   [
+    "here's",
+    0.2,
+    0.49
+   ],
+   [
+    "the(2)",
+    0.49,
+    0.63
+   ],
+   [
+    "usual(2)",
+    0.63,
+    1.09
+   ],
+   [
+    "loop",
+    1.09,
+    1.44
+   ],
+   [
+    "claude",
+    1.44,
+    1.98
+   ],
+   [
+    "asks",
+    1.98,
+    2.34
+   ],
+   [
+    "for(2)",
+    2.34,
+    2.56
+   ],
+   [
+    "a",
+    2.56,
+    2.59
+   ],
+   [
+    "tool",
+    2.59,
+    2.87
+   ],
+   [
+    "call",
+    2.87,
+    3.35
+   ],
+   [
+    "like",
+    3.35,
+    3.55
+   ],
+   [
+    "a",
+    3.55,
+    3.58
+   ],
+   [
+    "search",
+    3.58,
+    4.18
+   ],
+   [
+    "claude",
+    4.38,
+    4.64
+   ],
+   [
+    "code",
+    4.64,
+    4.84
+   ],
+   [
+    "runs",
+    4.84,
+    5.13
+   ],
+   [
+    "it",
+    5.13,
+    5.33
+   ],
+   [
+    "and(2)",
+    5.33,
+    5.45
+   ],
+   [
+    "claude",
+    5.45,
+    6.0
+   ],
+   [
+    "reads",
+    6.0,
+    6.42
+   ],
+   [
+    "the",
+    6.42,
+    6.49
+   ],
+   [
+    "result",
+    6.49,
+    6.96
+   ],
+   [
+    "before",
+    6.96,
+    7.3
+   ],
+   [
+    "it",
+    7.3,
+    7.37
+   ],
+   [
+    "decides",
+    7.37,
+    7.85
+   ],
+   [
+    "what",
+    7.85,
+    8.11
+   ],
+   [
+    "to(3)",
+    8.11,
+    8.21
+   ],
+   [
+    "do",
+    8.21,
+    8.41
+   ],
+   [
+    "next",
+    8.41,
+    9.04
+   ]
+  ],
+  "at": 25.367
+ },
+ {
+  "id": "b02-p2",
+  "beat": 2,
+  "kind": "vo",
+  "graphic": "Graphic 1",
+  "frame": "mg1_compare",
+  "file": "b02-t2.webm",
+  "cut_in": 3.9,
+  "frames": 177,
+  "first": 4.02,
+  "last": 9.6,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "Then the edit. Then the tests. Three tool calls, and Claude reads three results.",
+  "words": [
+   [
+    "then",
+    0.12,
+    0.24
+   ],
+   [
+    "the(2)",
+    0.24,
+    0.43
+   ],
+   [
+    "edit",
+    0.43,
+    0.89
+   ],
+   [
+    "then",
+    0.89,
+    1.13
+   ],
+   [
+    "the",
+    1.13,
+    1.22
+   ],
+   [
+    "tests",
+    1.22,
+    1.85
+   ],
+   [
+    "three",
+    1.85,
+    2.42
+   ],
+   [
+    "tool",
+    2.42,
+    2.67
+   ],
+   [
+    "calls",
+    2.67,
+    3.09
+   ],
+   [
+    "and(2)",
+    3.09,
+    3.3
+   ],
+   [
+    "claude",
+    3.3,
+    3.79
+   ],
+   [
+    "reads",
+    3.79,
+    4.23
+   ],
+   [
+    "three",
+    4.23,
+    4.73
+   ],
+   [
+    "results",
+    4.73,
+    5.7
+   ]
+  ],
+  "at": 34.567
+ },
+ {
+  "id": "b02-p3",
+  "beat": 2,
+  "kind": "vo",
+  "graphic": "Graphic 1",
+  "frame": "mg1_compare",
+  "file": "b02-t3.webm",
+  "cut_in": 3.99,
+  "frames": 324,
+  "first": 4.11,
+  "last": 14.6,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "With Code Mode on, you still describe the task in a prompt. The difference is that Claude writes one piece of JavaScript that makes all three calls, and Claude Code runs that code in your session.",
+  "words": [
+   [
+    "with(2)",
+    0.12,
+    0.28
+   ],
+   [
+    "code",
+    0.28,
+    0.65
+   ],
+   [
+    "mode",
+    0.65,
+    0.85
+   ],
+   [
+    "on(2)",
+    0.85,
+    1.23
+   ],
+   [
+    "you",
+    1.36,
+    1.48
+   ],
+   [
+    "still",
+    1.48,
+    1.73
+   ],
+   [
+    "describe",
+    1.73,
+    2.2
+   ],
+   [
+    "the",
+    2.2,
+    2.27
+   ],
+   [
+    "task",
+    2.27,
+    2.73
+   ],
+   [
+    "in",
+    2.73,
+    2.8
+   ],
+   [
+    "a",
+    2.8,
+    2.84
+   ],
+   [
+    "prompt",
+    2.84,
+    3.5
+   ],
+   [
+    "the(2)",
+    3.5,
+    3.59
+   ],
+   [
+    "difference",
+    3.59,
+    4.12
+   ],
+   [
+    "is",
+    4.12,
+    4.28
+   ],
+   [
+    "that(2)",
+    4.28,
+    4.46
+   ],
+   [
+    "claude",
+    4.46,
+    4.86
+   ],
+   [
+    "writes",
+    4.86,
+    5.21
+   ],
+   [
+    "one",
+    5.21,
+    5.51
+   ],
+   [
+    "piece",
+    5.51,
+    5.76
+   ],
+   [
+    "of",
+    5.76,
+    5.84
+   ],
+   [
+    "javascript",
+    5.84,
+    6.68
+   ],
+   [
+    "that(2)",
+    6.68,
+    6.81
+   ],
+   [
+    "makes",
+    6.81,
+    7.13
+   ],
+   [
+    "all",
+    7.13,
+    7.33
+   ],
+   [
+    "three",
+    7.33,
+    7.58
+   ],
+   [
+    "calls",
+    7.58,
+    8.17
+   ],
+   [
+    "and(2)",
+    8.17,
+    8.35
+   ],
+   [
+    "claude",
+    8.35,
+    8.65
+   ],
+   [
+    "code",
+    8.65,
+    8.97
+   ],
+   [
+    "runs",
+    8.97,
+    9.29
+   ],
+   [
+    "that",
+    9.29,
+    9.51
+   ],
+   [
+    "code",
+    9.51,
+    9.81
+   ],
+   [
+    "in",
+    9.81,
+    9.92
+   ],
+   [
+    "your(2)",
+    9.92,
+    10.07
+   ],
+   [
+    "session",
+    10.07,
+    10.56
+   ]
+  ],
+  "at": 40.467
+ },
+ {
+  "id": "b02-p4",
+  "beat": 2,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b02-t4.webm",
+  "cut_in": 3.66,
+  "frames": 266,
+  "first": 3.86,
+  "last": 12.12,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "That one piece of code can run commands in parallel, use one result in the next call, and return only the part of the output that Claude needs to read.",
+  "words": [
+   [
+    "that",
+    0.2,
+    0.42
+   ],
+   [
+    "one",
+    0.42,
+    0.58
+   ],
+   [
+    "piece",
+    0.58,
+    0.77
+   ],
+   [
+    "of",
+    0.77,
+    0.88
+   ],
+   [
+    "code",
+    0.88,
+    1.29
+   ],
+   [
+    "can(2)",
+    1.29,
+    1.55
+   ],
+   [
+    "run",
+    1.55,
+    1.83
+   ],
+   [
+    "commands",
+    1.83,
+    2.36
+   ],
+   [
+    "in",
+    2.36,
+    2.45
+   ],
+   [
+    "parallel",
+    2.45,
+    3.0
+   ],
+   [
+    "use(2)",
+    3.22,
+    3.42
+   ],
+   [
+    "one",
+    3.42,
+    3.67
+   ],
+   [
+    "result",
+    3.67,
+    4.06
+   ],
+   [
+    "in",
+    4.06,
+    4.12
+   ],
+   [
+    "the",
+    4.12,
+    4.18
+   ],
+   [
+    "next(2)",
+    4.18,
+    4.44
+   ],
+   [
+    "call",
+    4.44,
+    4.83
+   ],
+   [
+    "and",
+    4.83,
+    5.02
+   ],
+   [
+    "return",
+    5.02,
+    5.6
+   ],
+   [
+    "only",
+    5.6,
+    5.93
+   ],
+   [
+    "the",
+    5.93,
+    6.01
+   ],
+   [
+    "part",
+    6.01,
+    6.31
+   ],
+   [
+    "of",
+    6.31,
+    6.37
+   ],
+   [
+    "the(2)",
+    6.37,
+    6.53
+   ],
+   [
+    "output",
+    6.53,
+    7.01
+   ],
+   [
+    "that(2)",
+    7.01,
+    7.19
+   ],
+   [
+    "claude",
+    7.19,
+    7.55
+   ],
+   [
+    "needs",
+    7.55,
+    7.93
+   ],
+   [
+    "to(2)",
+    7.93,
+    8.02
+   ],
+   [
+    "read(2)",
+    8.02,
+    8.46
+   ]
+  ],
+  "at": 51.267
+ },
+ {
+  "id": "b03-p1",
+  "beat": 3,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b03-t1.webm",
+  "cut_in": 3.84,
+  "frames": 182,
+  "first": 4.04,
+  "last": 9.79,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "This is the example from the docs. You ask Claude to raise a retry limit, and it might write this.",
+  "words": [
+   [
+    "this",
+    0.2,
+    0.42
+   ],
+   [
+    "is",
+    0.42,
+    0.51
+   ],
+   [
+    "the(2)",
+    0.51,
+    0.65
+   ],
+   [
+    "example",
+    0.65,
+    1.16
+   ],
+   [
+    "from",
+    1.16,
+    1.38
+   ],
+   [
+    "the",
+    1.38,
+    1.46
+   ],
+   [
+    "docs",
+    1.46,
+    2.11
+   ],
+   [
+    "you",
+    2.4,
+    2.54
+   ],
+   [
+    "ask",
+    2.54,
+    2.84
+   ],
+   [
+    "claude",
+    2.84,
+    3.18
+   ],
+   [
+    "to(3)",
+    3.18,
+    3.27
+   ],
+   [
+    "raise",
+    3.27,
+    3.66
+   ],
+   [
+    "a",
+    3.66,
+    3.7
+   ],
+   [
+    "retry",
+    3.7,
+    4.17
+   ],
+   [
+    "limit",
+    4.17,
+    4.73
+   ],
+   [
+    "and(2)",
+    4.73,
+    4.84
+   ],
+   [
+    "it",
+    4.84,
+    4.9
+   ],
+   [
+    "might",
+    4.9,
+    5.12
+   ],
+   [
+    "write",
+    5.12,
+    5.42
+   ],
+   [
+    "this",
+    5.42,
+    5.95
+   ]
+  ],
+  "at": 60.133
+ },
+ {
+  "id": "b03-p2",
+  "beat": 3,
+  "kind": "vo",
+  "graphic": "Graphic 2",
+  "frame": "mg2_code",
+  "file": "b03-t2.webm",
+  "cut_in": 3.56,
+  "frames": 240,
+  "first": 3.76,
+  "last": 11.35,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "The first line uses ripgrep to find which files in src define retryPolicy. The second takes the first match.",
+  "words": [
+   [
+    "the",
+    0.2,
+    0.29
+   ],
+   [
+    "first",
+    0.29,
+    0.58
+   ],
+   [
+    "line",
+    0.58,
+    0.8
+   ],
+   [
+    "uses(4)",
+    0.8,
+    1.31
+   ],
+   [
+    "ripgrep",
+    1.31,
+    2.11
+   ],
+   [
+    "to(3)",
+    2.11,
+    2.2
+   ],
+   [
+    "find",
+    2.2,
+    2.58
+   ],
+   [
+    "which",
+    2.58,
+    2.8
+   ],
+   [
+    "files",
+    2.8,
+    3.23
+   ],
+   [
+    "in",
+    3.23,
+    3.31
+   ],
+   [
+    "src",
+    3.31,
+    3.91
+   ],
+   [
+    "define",
+    3.91,
+    4.42
+   ],
+   [
+    "retrypolicy",
+    4.42,
+    5.51
+   ],
+   [
+    "the",
+    5.51,
+    5.84
+   ],
+   [
+    "second",
+    5.84,
+    6.54
+   ],
+   [
+    "takes",
+    6.54,
+    6.83
+   ],
+   [
+    "the",
+    6.83,
+    6.92
+   ],
+   [
+    "first",
+    6.92,
+    7.26
+   ],
+   [
+    "match",
+    7.26,
+    7.79
+   ]
+  ],
+  "at": 66.2
+ },
+ {
+  "id": "b03-p3",
+  "beat": 3,
+  "kind": "vo",
+  "graphic": "Graphic 2",
+  "frame": "mg2_code",
+  "file": "b03-t3.webm",
+  "cut_in": 3.65,
+  "frames": 154,
+  "first": 3.77,
+  "last": 8.57,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "The third edits that file: max attempts goes from three to five.",
+  "words": [
+   [
+    "the",
+    0.12,
+    0.21
+   ],
+   [
+    "third",
+    0.21,
+    0.86
+   ],
+   [
+    "edits",
+    0.86,
+    1.23
+   ],
+   [
+    "that",
+    1.23,
+    1.45
+   ],
+   [
+    "file",
+    1.45,
+    2.02
+   ],
+   [
+    "max",
+    2.02,
+    2.43
+   ],
+   [
+    "attempts(2)",
+    2.43,
+    3.01
+   ],
+   [
+    "goes",
+    3.23,
+    3.71
+   ],
+   [
+    "from",
+    3.71,
+    3.95
+   ],
+   [
+    "three",
+    3.95,
+    4.28
+   ],
+   [
+    "to(2)",
+    4.28,
+    4.35
+   ],
+   [
+    "five",
+    4.35,
+    4.92
+   ]
+  ],
+  "at": 74.2
+ },
+ {
+  "id": "b03-p4",
+  "beat": 3,
+  "kind": "vo",
+  "graphic": "Graphic 2",
+  "frame": "mg2_code",
+  "file": "b03-t4.webm",
+  "cut_in": 3.75,
+  "frames": 226,
+  "first": 3.87,
+  "last": 10.87,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "And the last line runs the tests, then returns two things to Claude: the path of the file it edited, and the test output.",
+  "words": [
+   [
+    "and(2)",
+    0.12,
+    0.25
+   ],
+   [
+    "the",
+    0.25,
+    0.31
+   ],
+   [
+    "last(2)",
+    0.31,
+    0.63
+   ],
+   [
+    "line",
+    0.63,
+    0.93
+   ],
+   [
+    "runs",
+    0.93,
+    1.29
+   ],
+   [
+    "the",
+    1.29,
+    1.39
+   ],
+   [
+    "tests",
+    1.39,
+    1.92
+   ],
+   [
+    "then",
+    1.92,
+    2.48
+   ],
+   [
+    "returns",
+    2.48,
+    3.03
+   ],
+   [
+    "two",
+    3.03,
+    3.23
+   ],
+   [
+    "things",
+    3.23,
+    3.54
+   ],
+   [
+    "to(2)",
+    3.54,
+    3.62
+   ],
+   [
+    "claude",
+    3.62,
+    4.01
+   ],
+   [
+    "the",
+    4.01,
+    4.27
+   ],
+   [
+    "path",
+    4.27,
+    4.63
+   ],
+   [
+    "of",
+    4.63,
+    4.7
+   ],
+   [
+    "the",
+    4.7,
+    4.77
+   ],
+   [
+    "file",
+    4.77,
+    5.13
+   ],
+   [
+    "it",
+    5.13,
+    5.19
+   ],
+   [
+    "edited(2)",
+    5.19,
+    5.82
+   ],
+   [
+    "and(2)",
+    5.82,
+    5.98
+   ],
+   [
+    "the",
+    5.98,
+    6.06
+   ],
+   [
+    "test",
+    6.06,
+    6.53
+   ],
+   [
+    "output",
+    6.53,
+    7.12
+   ]
+  ],
+  "at": 79.333
+ },
+ {
+  "id": "b03-p5",
+  "beat": 3,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b03-t5.webm",
+  "cut_in": 3.9,
+  "frames": 241,
+  "first": 4.1,
+  "last": 11.73,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "Look at what didn't happen. Claude never stopped to read the search result. It went straight from the search into the edit, inside the code.",
+  "words": [
+   [
+    "look",
+    0.2,
+    0.36
+   ],
+   [
+    "at",
+    0.36,
+    0.48
+   ],
+   [
+    "what",
+    0.48,
+    0.78
+   ],
+   [
+    "didn't(3)",
+    0.78,
+    1.05
+   ],
+   [
+    "happen",
+    1.05,
+    1.52
+   ],
+   [
+    "claude",
+    1.84,
+    2.18
+   ],
+   [
+    "never",
+    2.18,
+    2.46
+   ],
+   [
+    "stopped",
+    2.46,
+    2.92
+   ],
+   [
+    "to(2)",
+    2.92,
+    3.01
+   ],
+   [
+    "read(2)",
+    3.01,
+    3.35
+   ],
+   [
+    "the",
+    3.35,
+    3.44
+   ],
+   [
+    "search",
+    3.44,
+    3.86
+   ],
+   [
+    "result",
+    3.86,
+    4.43
+   ],
+   [
+    "it",
+    4.43,
+    4.54
+   ],
+   [
+    "went",
+    4.54,
+    4.77
+   ],
+   [
+    "straight",
+    4.77,
+    5.21
+   ],
+   [
+    "from",
+    5.21,
+    5.34
+   ],
+   [
+    "the",
+    5.34,
+    5.4
+   ],
+   [
+    "search",
+    5.4,
+    5.86
+   ],
+   [
+    "into(2)",
+    5.86,
+    6.13
+   ],
+   [
+    "the(2)",
+    6.13,
+    6.32
+   ],
+   [
+    "edit",
+    6.32,
+    6.72
+   ],
+   [
+    "inside",
+    6.72,
+    7.25
+   ],
+   [
+    "the(2)",
+    7.25,
+    7.34
+   ],
+   [
+    "code",
+    7.34,
+    7.83
+   ]
+  ],
+  "at": 86.867
+ },
+ {
+  "id": "b04-p1",
+  "beat": 4,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b04-t1.webm",
+  "cut_in": 3.65,
+  "frames": 74,
+  "first": 3.85,
+  "last": 5.69,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "One thing to know before you try it.",
+  "words": [
+   [
+    "one",
+    0.2,
+    0.36
+   ],
+   [
+    "thing",
+    0.36,
+    0.54
+   ],
+   [
+    "to(2)",
+    0.54,
+    0.68
+   ],
+   [
+    "know",
+    0.68,
+    1.0
+   ],
+   [
+    "before",
+    1.0,
+    1.38
+   ],
+   [
+    "you",
+    1.38,
+    1.54
+   ],
+   [
+    "try",
+    1.54,
+    1.94
+   ],
+   [
+    "it",
+    1.94,
+    2.04
+   ]
+  ],
+  "at": 94.9
+ },
+ {
+  "id": "b04-p2",
+  "beat": 4,
+  "kind": "vo",
+  "graphic": "Graphic 3",
+  "frame": "mg3a_conversation",
+  "file": "b04-t2.webm",
+  "cut_in": 3.76,
+  "frames": 195,
+  "first": 3.96,
+  "last": 10.06,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "In the conversation, you don't see that JavaScript. You see the tool calls it made, like the diff for the edit.",
+  "words": [
+   [
+    "in",
+    0.2,
+    0.32
+   ],
+   [
+    "the",
+    0.32,
+    0.41
+   ],
+   [
+    "conversation",
+    0.41,
+    1.38
+   ],
+   [
+    "you",
+    1.38,
+    1.53
+   ],
+   [
+    "don't",
+    1.53,
+    1.77
+   ],
+   [
+    "see",
+    1.77,
+    2.02
+   ],
+   [
+    "that",
+    2.02,
+    2.35
+   ],
+   [
+    "javascript",
+    2.35,
+    3.18
+   ],
+   [
+    "you",
+    3.18,
+    3.32
+   ],
+   [
+    "see",
+    3.32,
+    3.52
+   ],
+   [
+    "the",
+    3.52,
+    3.62
+   ],
+   [
+    "tool",
+    3.62,
+    3.94
+   ],
+   [
+    "calls",
+    3.94,
+    4.3
+   ],
+   [
+    "it",
+    4.3,
+    4.37
+   ],
+   [
+    "made",
+    4.37,
+    4.92
+   ],
+   [
+    "like",
+    4.92,
+    5.08
+   ],
+   [
+    "the(2)",
+    5.08,
+    5.19
+   ],
+   [
+    "diff",
+    5.19,
+    5.51
+   ],
+   [
+    "for",
+    5.66,
+    5.91
+   ],
+   [
+    "the(2)",
+    5.91,
+    6.07
+   ],
+   [
+    "edit",
+    6.07,
+    6.3
+   ]
+  ],
+  "at": 97.367
+ },
+ {
+  "id": "b04-p3",
+  "beat": 4,
+  "kind": "vo",
+  "graphic": "Graphic 3",
+  "frame": "mg3b_transcript",
+  "file": "b04-t3.webm",
+  "cut_in": 3.78,
+  "frames": 377,
+  "first": 3.9,
+  "last": 15.92,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "To read the code, press Control-O. That opens the transcript viewer, where each piece of code shows up as a collapsed Code row with a hint for how to expand it. Press Control-O again to go back to the conversation.",
+  "words": [
+   [
+    "to",
+    0.12,
+    0.24
+   ],
+   [
+    "read(2)",
+    0.24,
+    0.5
+   ],
+   [
+    "the(2)",
+    0.5,
+    0.57
+   ],
+   [
+    "code",
+    0.57,
+    0.91
+   ],
+   [
+    "press",
+    0.91,
+    1.22
+   ],
+   [
+    "control",
+    1.22,
+    1.72
+   ],
+   [
+    "o",
+    1.72,
+    2.02
+   ],
+   [
+    "that",
+    2.23,
+    2.4
+   ],
+   [
+    "opens",
+    2.4,
+    2.73
+   ],
+   [
+    "the",
+    2.73,
+    2.8
+   ],
+   [
+    "transcript",
+    2.8,
+    3.37
+   ],
+   [
+    "viewer",
+    3.37,
+    3.74
+   ],
+   [
+    "where",
+    3.9,
+    4.07
+   ],
+   [
+    "each",
+    4.07,
+    4.27
+   ],
+   [
+    "piece",
+    4.27,
+    4.56
+   ],
+   [
+    "of",
+    4.56,
+    4.63
+   ],
+   [
+    "code",
+    4.63,
+    4.97
+   ],
+   [
+    "shows",
+    4.97,
+    5.37
+   ],
+   [
+    "up",
+    5.37,
+    5.55
+   ],
+   [
+    "as",
+    5.55,
+    5.73
+   ],
+   [
+    "a",
+    5.73,
+    5.77
+   ],
+   [
+    "collapsed",
+    5.77,
+    6.34
+   ],
+   [
+    "code",
+    6.34,
+    6.67
+   ],
+   [
+    "row",
+    6.67,
+    7.01
+   ],
+   [
+    "with(2)",
+    7.01,
+    7.26
+   ],
+   [
+    "a(2)",
+    7.26,
+    7.33
+   ],
+   [
+    "hint",
+    7.33,
+    7.89
+   ],
+   [
+    "for(2)",
+    7.89,
+    8.05
+   ],
+   [
+    "how",
+    8.05,
+    8.23
+   ],
+   [
+    "to(2)",
+    8.23,
+    8.29
+   ],
+   [
+    "expand",
+    8.29,
+    8.73
+   ],
+   [
+    "it",
+    8.73,
+    8.95
+   ],
+   [
+    "press",
+    9.25,
+    9.5
+   ],
+   [
+    "control",
+    9.5,
+    9.94
+   ],
+   [
+    "o",
+    9.94,
+    10.14
+   ],
+   [
+    "again",
+    10.14,
+    10.57
+   ],
+   [
+    "to(3)",
+    10.57,
+    10.77
+   ],
+   [
+    "go",
+    10.77,
+    10.88
+   ],
+   [
+    "back",
+    10.88,
+    11.14
+   ],
+   [
+    "to(3)",
+    11.14,
+    11.23
+   ],
+   [
+    "the",
+    11.23,
+    11.3
+   ],
+   [
+    "conversation",
+    11.3,
+    12.1
+   ]
+  ],
+  "at": 103.867
+ },
+ {
+  "id": "b05-p1",
+  "beat": 5,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b05-t1.webm",
+  "cut_in": 3.59,
+  "frames": 248,
+  "first": 3.79,
+  "last": 11.64,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "So when is it worth turning on? The docs say to try it on tasks that take many related tool calls, and they give three examples.",
+  "words": [
+   [
+    "so",
+    0.2,
+    0.37
+   ],
+   [
+    "when",
+    0.37,
+    0.59
+   ],
+   [
+    "is",
+    0.59,
+    0.74
+   ],
+   [
+    "it",
+    0.74,
+    0.82
+   ],
+   [
+    "worth",
+    0.82,
+    1.3
+   ],
+   [
+    "turning",
+    1.3,
+    1.69
+   ],
+   [
+    "on(2)",
+    1.69,
+    1.94
+   ],
+   [
+    "the(2)",
+    1.94,
+    2.23
+   ],
+   [
+    "docs",
+    2.23,
+    2.64
+   ],
+   [
+    "say",
+    2.64,
+    2.92
+   ],
+   [
+    "to(2)",
+    2.92,
+    3.02
+   ],
+   [
+    "try",
+    3.02,
+    3.32
+   ],
+   [
+    "it",
+    3.32,
+    3.4
+   ],
+   [
+    "on",
+    3.4,
+    3.51
+   ],
+   [
+    "tasks",
+    3.51,
+    4.04
+   ],
+   [
+    "that",
+    4.04,
+    4.27
+   ],
+   [
+    "take",
+    4.27,
+    4.55
+   ],
+   [
+    "many",
+    4.55,
+    4.91
+   ],
+   [
+    "related",
+    4.91,
+    5.33
+   ],
+   [
+    "tool",
+    5.33,
+    5.59
+   ],
+   [
+    "calls",
+    5.59,
+    6.1
+   ],
+   [
+    "and(2)",
+    6.45,
+    6.59
+   ],
+   [
+    "they",
+    6.59,
+    6.67
+   ],
+   [
+    "give",
+    6.67,
+    6.82
+   ],
+   [
+    "three",
+    6.82,
+    7.22
+   ],
+   [
+    "examples",
+    7.22,
+    8.05
+   ]
+  ],
+  "at": 116.433
+ },
+ {
+  "id": "b05-p2",
+  "beat": 5,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b05-t2.webm",
+  "cut_in": 3.61,
+  "frames": 320,
+  "first": 3.73,
+  "last": 14.09,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "A change that repeats across many files. A search whose results need filtering before Claude reads them. And several independent commands that can run at the same time.",
+  "words": [
+   [
+    "a",
+    0.12,
+    0.19
+   ],
+   [
+    "change",
+    0.19,
+    0.72
+   ],
+   [
+    "that",
+    0.72,
+    0.87
+   ],
+   [
+    "repeats",
+    0.87,
+    1.42
+   ],
+   [
+    "across",
+    1.42,
+    1.84
+   ],
+   [
+    "many",
+    1.84,
+    2.05
+   ],
+   [
+    "files",
+    2.05,
+    2.83
+   ],
+   [
+    "a",
+    3.09,
+    3.16
+   ],
+   [
+    "search",
+    3.16,
+    3.66
+   ],
+   [
+    "whose",
+    3.66,
+    4.1
+   ],
+   [
+    "results",
+    4.1,
+    4.68
+   ],
+   [
+    "need",
+    4.68,
+    4.86
+   ],
+   [
+    "filtering",
+    4.86,
+    5.42
+   ],
+   [
+    "before",
+    5.42,
+    5.78
+   ],
+   [
+    "claude",
+    5.78,
+    6.17
+   ],
+   [
+    "reads",
+    6.17,
+    6.46
+   ],
+   [
+    "them(2)",
+    6.46,
+    6.74
+   ],
+   [
+    "and",
+    7.02,
+    7.15
+   ],
+   [
+    "several",
+    7.15,
+    7.59
+   ],
+   [
+    "independent",
+    7.59,
+    8.18
+   ],
+   [
+    "commands",
+    8.18,
+    8.85
+   ],
+   [
+    "that",
+    8.85,
+    9.1
+   ],
+   [
+    "can(2)",
+    9.1,
+    9.27
+   ],
+   [
+    "run",
+    9.27,
+    9.5
+   ],
+   [
+    "at",
+    9.5,
+    9.61
+   ],
+   [
+    "the",
+    9.61,
+    9.67
+   ],
+   [
+    "same",
+    9.67,
+    10.02
+   ],
+   [
+    "time",
+    10.02,
+    10.4
+   ]
+  ],
+  "at": 124.7
+ },
+ {
+  "id": "b05-p3",
+  "beat": 5,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b05-t3.webm",
+  "cut_in": 3.69,
+  "frames": 190,
+  "first": 3.81,
+  "last": 9.65,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "If your task sounds like \"go through every file and do this\", that's the kind of task to try it on.",
+  "words": [
+   [
+    "if",
+    0.12,
+    0.26
+   ],
+   [
+    "your(2)",
+    0.26,
+    0.41
+   ],
+   [
+    "task",
+    0.41,
+    1.04
+   ],
+   [
+    "sounds",
+    1.04,
+    1.5
+   ],
+   [
+    "like",
+    1.5,
+    1.82
+   ],
+   [
+    "go",
+    1.82,
+    2.12
+   ],
+   [
+    "through",
+    2.12,
+    2.39
+   ],
+   [
+    "every(2)",
+    2.39,
+    2.56
+   ],
+   [
+    "file",
+    2.56,
+    3.01
+   ],
+   [
+    "and",
+    3.01,
+    3.12
+   ],
+   [
+    "do",
+    3.12,
+    3.27
+   ],
+   [
+    "this",
+    3.27,
+    3.69
+   ],
+   [
+    "that's",
+    3.69,
+    4.06
+   ],
+   [
+    "the",
+    4.06,
+    4.12
+   ],
+   [
+    "kind",
+    4.12,
+    4.34
+   ],
+   [
+    "of",
+    4.34,
+    4.41
+   ],
+   [
+    "task",
+    4.41,
+    4.8
+   ],
+   [
+    "to",
+    4.8,
+    5.19
+   ],
+   [
+    "try",
+    5.19,
+    5.52
+   ],
+   [
+    "it",
+    5.52,
+    5.6
+   ],
+   [
+    "on(2)",
+    5.6,
+    5.87
+   ]
+  ],
+  "at": 135.367
+ },
+ {
+  "id": "b06-p1",
+  "beat": 6,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b06-t3.webm",
+  "cut_in": 3.69,
+  "frames": 326,
+  "first": 3.89,
+  "last": 14.12,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "Turning it on takes a minute. First, check your version with claude dash dash version. You need 2.1.323 or later. If you're behind, run claude update.",
+  "words": [
+   [
+    "turning",
+    0.2,
+    0.49
+   ],
+   [
+    "it",
+    0.49,
+    0.63
+   ],
+   [
+    "on(2)",
+    0.63,
+    0.95
+   ],
+   [
+    "takes",
+    0.95,
+    1.38
+   ],
+   [
+    "a",
+    1.38,
+    1.41
+   ],
+   [
+    "minute",
+    1.41,
+    1.89
+   ],
+   [
+    "first",
+    1.89,
+    2.48
+   ],
+   [
+    "check",
+    2.48,
+    2.7
+   ],
+   [
+    "your(2)",
+    2.7,
+    2.8
+   ],
+   [
+    "version",
+    2.8,
+    3.1
+   ],
+   [
+    "with(2)",
+    3.1,
+    3.29
+   ],
+   [
+    "claude",
+    3.29,
+    3.68
+   ],
+   [
+    "dash",
+    3.68,
+    3.97
+   ],
+   [
+    "dash",
+    3.97,
+    4.33
+   ],
+   [
+    "version",
+    4.33,
+    4.79
+   ],
+   [
+    "you",
+    5.09,
+    5.17
+   ],
+   [
+    "need",
+    5.17,
+    5.44
+   ],
+   [
+    "two",
+    5.44,
+    5.61
+   ],
+   [
+    "point",
+    5.61,
+    5.91
+   ],
+   [
+    "one",
+    5.91,
+    6.29
+   ],
+   [
+    "point",
+    6.29,
+    6.64
+   ],
+   [
+    "three",
+    6.64,
+    6.95
+   ],
+   [
+    "two",
+    6.95,
+    7.14
+   ],
+   [
+    "three",
+    7.14,
+    7.55
+   ],
+   [
+    "or",
+    7.55,
+    7.71
+   ],
+   [
+    "later",
+    7.71,
+    8.15
+   ],
+   [
+    "if",
+    8.34,
+    8.44
+   ],
+   [
+    "you're",
+    8.44,
+    8.57
+   ],
+   [
+    "behind",
+    8.57,
+    9.14
+   ],
+   [
+    "run",
+    9.37,
+    9.58
+   ],
+   [
+    "claude",
+    9.58,
+    9.9
+   ],
+   [
+    "update",
+    9.9,
+    10.43
+   ]
+  ],
+  "at": 141.7
+ },
+ {
+  "id": "b06-p2",
+  "beat": 6,
+  "kind": "vo",
+  "graphic": "Graphic 4",
+  "frame": "mg4a_shell",
+  "file": "b06-t4.webm",
+  "cut_in": 3.74,
+  "frames": 419,
+  "first": 3.94,
+  "last": 17.5,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "Next, start Claude Code with one environment variable set to 1: CLAUDE_CODE_EXPERIMENTAL_CODE_MODE. Set it in your shell to try it out. If you want it on for every new session, put it in your user settings instead.",
+  "words": [
+   [
+    "next",
+    0.2,
+    0.9
+   ],
+   [
+    "start",
+    0.9,
+    1.31
+   ],
+   [
+    "claude",
+    1.31,
+    1.62
+   ],
+   [
+    "code",
+    1.62,
+    2.04
+   ],
+   [
+    "with(2)",
+    2.04,
+    2.25
+   ],
+   [
+    "one",
+    2.25,
+    2.4
+   ],
+   [
+    "environment",
+    2.4,
+    2.91
+   ],
+   [
+    "variable",
+    2.91,
+    3.33
+   ],
+   [
+    "set",
+    3.33,
+    3.61
+   ],
+   [
+    "to(3)",
+    3.61,
+    3.69
+   ],
+   [
+    "one",
+    3.69,
+    4.08
+   ],
+   [
+    "claude",
+    4.27,
+    4.62
+   ],
+   [
+    "code",
+    4.62,
+    5.0
+   ],
+   [
+    "experimental",
+    5.0,
+    5.83
+   ],
+   [
+    "code",
+    5.83,
+    6.14
+   ],
+   [
+    "mode",
+    6.14,
+    6.59
+   ],
+   [
+    "set",
+    7.12,
+    7.44
+   ],
+   [
+    "it",
+    7.44,
+    7.88
+   ],
+   [
+    "in",
+    7.88,
+    8.03
+   ],
+   [
+    "your(2)",
+    8.03,
+    8.17
+   ],
+   [
+    "shell",
+    8.17,
+    8.58
+   ],
+   [
+    "to(3)",
+    8.58,
+    8.69
+   ],
+   [
+    "try",
+    8.69,
+    8.96
+   ],
+   [
+    "it",
+    8.96,
+    9.02
+   ],
+   [
+    "out",
+    9.02,
+    9.34
+   ],
+   [
+    "if",
+    9.81,
+    9.97
+   ],
+   [
+    "you",
+    9.97,
+    10.06
+   ],
+   [
+    "want(2)",
+    10.06,
+    10.28
+   ],
+   [
+    "it",
+    10.28,
+    10.38
+   ],
+   [
+    "on(2)",
+    10.38,
+    10.58
+   ],
+   [
+    "for(2)",
+    10.58,
+    10.76
+   ],
+   [
+    "every(2)",
+    10.76,
+    10.95
+   ],
+   [
+    "new(2)",
+    10.95,
+    11.12
+   ],
+   [
+    "session",
+    11.12,
+    11.6
+   ],
+   [
+    "put",
+    11.6,
+    11.84
+   ],
+   [
+    "it",
+    11.84,
+    11.96
+   ],
+   [
+    "in",
+    11.96,
+    12.14
+   ],
+   [
+    "your(2)",
+    12.14,
+    12.32
+   ],
+   [
+    "user",
+    12.32,
+    12.72
+   ],
+   [
+    "settings",
+    12.72,
+    13.17
+   ],
+   [
+    "instead",
+    13.17,
+    13.73
+   ]
+  ],
+  "at": 152.567
+ },
+ {
+  "id": "b06-p3",
+  "beat": 6,
+  "kind": "vo",
+  "graphic": "Graphic 4",
+  "frame": "mg4b_confirm",
+  "file": "b06-t5.webm",
+  "cut_in": 3.88,
+  "frames": 194,
+  "first": 4.0,
+  "last": 10.15,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "Before your first Code Mode session, Claude Code asks you to confirm. Choose \"Yes, turn on Code Mode\".",
+  "words": [
+   [
+    "before",
+    0.12,
+    0.49
+   ],
+   [
+    "your(2)",
+    0.49,
+    0.61
+   ],
+   [
+    "first",
+    0.61,
+    1.21
+   ],
+   [
+    "code",
+    1.21,
+    1.52
+   ],
+   [
+    "mode",
+    1.52,
+    1.81
+   ],
+   [
+    "session",
+    1.81,
+    2.46
+   ],
+   [
+    "claude",
+    2.63,
+    2.89
+   ],
+   [
+    "code",
+    2.89,
+    3.15
+   ],
+   [
+    "asks",
+    3.15,
+    3.52
+   ],
+   [
+    "you",
+    3.52,
+    3.59
+   ],
+   [
+    "to(2)",
+    3.59,
+    3.67
+   ],
+   [
+    "confirm",
+    3.67,
+    4.28
+   ],
+   [
+    "choose",
+    4.28,
+    4.58
+   ],
+   [
+    "yes",
+    4.58,
+    5.02
+   ],
+   [
+    "turn",
+    5.2,
+    5.42
+   ],
+   [
+    "on(2)",
+    5.42,
+    5.65
+   ],
+   [
+    "code",
+    5.65,
+    5.92
+   ],
+   [
+    "mode",
+    5.92,
+    6.22
+   ]
+  ],
+  "at": 166.533
+ },
+ {
+  "id": "b06-p4",
+  "beat": 6,
+  "kind": "vo",
+  "graphic": "Graphic 4",
+  "frame": "mg4c_session",
+  "file": "b06-t6.webm",
+  "cut_in": 3.6,
+  "frames": 195,
+  "first": 3.72,
+  "last": 9.89,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "It restarts, and near the top of the session you'll see a line that says Code Mode, experimental, is on.",
+  "words": [
+   [
+    "it",
+    0.12,
+    0.3
+   ],
+   [
+    "restarts",
+    0.3,
+    1.0
+   ],
+   [
+    "and(2)",
+    1.0,
+    1.23
+   ],
+   [
+    "near",
+    1.23,
+    1.44
+   ],
+   [
+    "the",
+    1.44,
+    1.58
+   ],
+   [
+    "top",
+    1.58,
+    1.87
+   ],
+   [
+    "of",
+    1.87,
+    1.93
+   ],
+   [
+    "the",
+    1.93,
+    2.01
+   ],
+   [
+    "session",
+    2.01,
+    2.65
+   ],
+   [
+    "you'll",
+    2.65,
+    2.82
+   ],
+   [
+    "see",
+    2.82,
+    3.04
+   ],
+   [
+    "a",
+    3.04,
+    3.08
+   ],
+   [
+    "line",
+    3.08,
+    3.36
+   ],
+   [
+    "that(2)",
+    3.36,
+    3.52
+   ],
+   [
+    "says",
+    3.52,
+    3.85
+   ],
+   [
+    "code",
+    3.85,
+    4.25
+   ],
+   [
+    "mode",
+    4.25,
+    4.71
+   ],
+   [
+    "experimental",
+    4.71,
+    5.71
+   ],
+   [
+    "is",
+    5.71,
+    5.89
+   ],
+   [
+    "on(2)",
+    5.89,
+    6.2
+   ]
+  ],
+  "at": 173.0
+ },
+ {
+  "id": "b06-p5",
+  "beat": 6,
+  "kind": "vo",
+  "graphic": "Graphic 4",
+  "frame": "mg4c_session",
+  "file": "b06-t7.webm",
+  "cut_in": 3.72,
+  "frames": 326,
+  "first": 3.84,
+  "last": 14.18,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "Now give it a task with a lot of tool calls. The docs suggest this one: read every Markdown file in this project and list the links that point to local files that don't exist.",
+  "words": [
+   [
+    "now",
+    0.12,
+    0.27
+   ],
+   [
+    "give",
+    0.27,
+    0.47
+   ],
+   [
+    "it",
+    0.47,
+    0.54
+   ],
+   [
+    "a",
+    0.54,
+    0.59
+   ],
+   [
+    "task",
+    0.59,
+    1.14
+   ],
+   [
+    "with(2)",
+    1.14,
+    1.37
+   ],
+   [
+    "a",
+    1.37,
+    1.4
+   ],
+   [
+    "lot",
+    1.4,
+    1.65
+   ],
+   [
+    "of",
+    1.65,
+    1.73
+   ],
+   [
+    "tool",
+    1.73,
+    1.98
+   ],
+   [
+    "calls",
+    1.98,
+    2.65
+   ],
+   [
+    "the",
+    2.65,
+    2.78
+   ],
+   [
+    "docs",
+    2.78,
+    3.13
+   ],
+   [
+    "suggest",
+    3.13,
+    3.6
+   ],
+   [
+    "this",
+    3.6,
+    3.86
+   ],
+   [
+    "one",
+    3.86,
+    4.28
+   ],
+   [
+    "read(2)",
+    4.28,
+    4.64
+   ],
+   [
+    "every(2)",
+    4.64,
+    5.0
+   ],
+   [
+    "markdown",
+    5.0,
+    5.66
+   ],
+   [
+    "file",
+    5.66,
+    6.05
+   ],
+   [
+    "in",
+    6.05,
+    6.12
+   ],
+   [
+    "this",
+    6.12,
+    6.27
+   ],
+   [
+    "project",
+    6.27,
+    6.83
+   ],
+   [
+    "and(2)",
+    6.83,
+    7.02
+   ],
+   [
+    "list",
+    7.02,
+    7.38
+   ],
+   [
+    "the",
+    7.38,
+    7.44
+   ],
+   [
+    "links",
+    7.44,
+    7.88
+   ],
+   [
+    "that",
+    7.88,
+    8.14
+   ],
+   [
+    "point",
+    8.14,
+    8.38
+   ],
+   [
+    "to(3)",
+    8.38,
+    8.49
+   ],
+   [
+    "local",
+    8.49,
+    8.81
+   ],
+   [
+    "files",
+    8.81,
+    9.28
+   ],
+   [
+    "that(2)",
+    9.28,
+    9.53
+   ],
+   [
+    "don't(2)",
+    9.53,
+    9.79
+   ],
+   [
+    "exist",
+    9.79,
+    10.46
+   ]
+  ],
+  "at": 179.5
+ },
+ {
+  "id": "b06-p6",
+  "beat": 6,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b06-t8.webm",
+  "cut_in": 3.64,
+  "frames": 121,
+  "first": 3.84,
+  "last": 7.31,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "When it's done, press Control-O and read the code it wrote.",
+  "words": [
+   [
+    "when",
+    0.2,
+    0.36
+   ],
+   [
+    "it's",
+    0.36,
+    0.56
+   ],
+   [
+    "done",
+    0.56,
+    0.92
+   ],
+   [
+    "press",
+    0.92,
+    1.36
+   ],
+   [
+    "control",
+    1.36,
+    1.86
+   ],
+   [
+    "o",
+    1.86,
+    2.33
+   ],
+   [
+    "and(2)",
+    2.33,
+    2.54
+   ],
+   [
+    "read(2)",
+    2.54,
+    2.75
+   ],
+   [
+    "the(2)",
+    2.75,
+    2.84
+   ],
+   [
+    "code",
+    2.84,
+    3.17
+   ],
+   [
+    "it",
+    3.17,
+    3.24
+   ],
+   [
+    "wrote",
+    3.24,
+    3.67
+   ]
+  ],
+  "at": 190.367
+ },
+ {
+  "id": "b07-p1",
+  "beat": 7,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b07-t1.webm",
+  "cut_in": 3.52,
+  "frames": 205,
+  "first": 3.72,
+  "last": 10.16,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "Now the fine print, because this is experimental. It's off by default, and it may change or be removed in any release.",
+  "words": [
+   [
+    "now",
+    0.2,
+    0.3
+   ],
+   [
+    "the",
+    0.3,
+    0.39
+   ],
+   [
+    "fine",
+    0.39,
+    0.66
+   ],
+   [
+    "print",
+    0.66,
+    1.13
+   ],
+   [
+    "because(2)",
+    1.13,
+    1.5
+   ],
+   [
+    "this",
+    1.5,
+    1.69
+   ],
+   [
+    "is",
+    1.69,
+    1.9
+   ],
+   [
+    "experimental",
+    1.9,
+    2.75
+   ],
+   [
+    "it's",
+    2.75,
+    2.99
+   ],
+   [
+    "off",
+    2.99,
+    3.31
+   ],
+   [
+    "by",
+    3.31,
+    3.46
+   ],
+   [
+    "default",
+    3.46,
+    4.07
+   ],
+   [
+    "and(2)",
+    4.07,
+    4.17
+   ],
+   [
+    "it",
+    4.17,
+    4.23
+   ],
+   [
+    "may",
+    4.23,
+    4.41
+   ],
+   [
+    "change",
+    4.41,
+    4.9
+   ],
+   [
+    "or(2)",
+    4.9,
+    4.95
+   ],
+   [
+    "be",
+    4.95,
+    5.15
+   ],
+   [
+    "removed",
+    5.15,
+    5.63
+   ],
+   [
+    "in",
+    5.63,
+    5.73
+   ],
+   [
+    "any",
+    5.73,
+    5.98
+   ],
+   [
+    "release",
+    5.98,
+    6.64
+   ]
+  ],
+  "at": 194.4
+ },
+ {
+  "id": "b07-p2",
+  "beat": 7,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "b7_card",
+  "file": "b07-t2.webm",
+  "cut_in": 3.76,
+  "frames": 365,
+  "first": 3.88,
+  "last": 15.74,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "It works in one place: an interactive Claude session in a terminal. Not dash-p, not the Agent SDK, not the VS Code panel, not the Desktop app, not cloud sessions.",
+  "words": [
+   [
+    "it",
+    0.12,
+    0.21
+   ],
+   [
+    "works",
+    0.21,
+    0.6
+   ],
+   [
+    "in",
+    0.6,
+    0.73
+   ],
+   [
+    "one",
+    0.73,
+    0.92
+   ],
+   [
+    "place",
+    0.92,
+    1.42
+   ],
+   [
+    "an",
+    1.42,
+    1.67
+   ],
+   [
+    "interactive(2)",
+    1.67,
+    2.35
+   ],
+   [
+    "claude",
+    2.35,
+    2.72
+   ],
+   [
+    "session",
+    2.72,
+    3.37
+   ],
+   [
+    "in",
+    3.37,
+    3.53
+   ],
+   [
+    "a",
+    3.53,
+    3.58
+   ],
+   [
+    "terminal",
+    3.58,
+    4.09
+   ],
+   [
+    "not",
+    4.4,
+    4.84
+   ],
+   [
+    "dash",
+    4.84,
+    5.43
+   ],
+   [
+    "p",
+    5.43,
+    5.85
+   ],
+   [
+    "not",
+    6.07,
+    6.31
+   ],
+   [
+    "the(2)",
+    6.31,
+    6.39
+   ],
+   [
+    "agent",
+    6.39,
+    6.69
+   ],
+   [
+    "sdk",
+    6.69,
+    7.28
+   ],
+   [
+    "not",
+    7.28,
+    7.77
+   ],
+   [
+    "the",
+    7.77,
+    7.85
+   ],
+   [
+    "vs",
+    7.85,
+    8.21
+   ],
+   [
+    "code",
+    8.21,
+    8.46
+   ],
+   [
+    "panel",
+    8.46,
+    8.94
+   ],
+   [
+    "not",
+    8.94,
+    9.26
+   ],
+   [
+    "the",
+    9.26,
+    9.32
+   ],
+   [
+    "desktop",
+    9.32,
+    9.83
+   ],
+   [
+    "app",
+    9.83,
+    10.14
+   ],
+   [
+    "not",
+    10.5,
+    10.92
+   ],
+   [
+    "cloud",
+    10.92,
+    11.29
+   ],
+   [
+    "sessions",
+    11.29,
+    11.98
+   ]
+  ],
+  "at": 201.233
+ },
+ {
+  "id": "b07-p3",
+  "beat": 7,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "b7_card",
+  "file": "b07-t3.webm",
+  "cut_in": 3.71,
+  "frames": 472,
+  "first": 3.83,
+  "last": 19.24,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "You need a Claude subscription or a Console account. It doesn't work through a gateway or a cloud provider like Bedrock, Google Cloud or Foundry. And you need a supported model: Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.2.",
+  "words": [
+   [
+    "you",
+    0.12,
+    0.23
+   ],
+   [
+    "need",
+    0.23,
+    0.39
+   ],
+   [
+    "a(2)",
+    0.39,
+    0.47
+   ],
+   [
+    "claude",
+    0.47,
+    0.81
+   ],
+   [
+    "subscription",
+    0.81,
+    1.52
+   ],
+   [
+    "or",
+    1.52,
+    1.77
+   ],
+   [
+    "a",
+    1.77,
+    1.8
+   ],
+   [
+    "console",
+    1.8,
+    2.34
+   ],
+   [
+    "account",
+    2.34,
+    2.9
+   ],
+   [
+    "it",
+    2.9,
+    3.02
+   ],
+   [
+    "doesn't",
+    3.02,
+    3.39
+   ],
+   [
+    "work",
+    3.39,
+    3.66
+   ],
+   [
+    "through",
+    3.66,
+    3.88
+   ],
+   [
+    "a",
+    3.88,
+    3.91
+   ],
+   [
+    "gateway",
+    3.91,
+    4.43
+   ],
+   [
+    "or",
+    4.43,
+    4.64
+   ],
+   [
+    "a",
+    4.64,
+    4.67
+   ],
+   [
+    "cloud",
+    4.67,
+    4.95
+   ],
+   [
+    "provider",
+    4.95,
+    5.4
+   ],
+   [
+    "like",
+    5.4,
+    5.72
+   ],
+   [
+    "bedrock",
+    5.72,
+    6.27
+   ],
+   [
+    "google",
+    6.27,
+    6.55
+   ],
+   [
+    "cloud",
+    6.55,
+    7.08
+   ],
+   [
+    "or",
+    7.08,
+    7.29
+   ],
+   [
+    "foundry",
+    7.29,
+    7.9
+   ],
+   [
+    "and",
+    8.22,
+    8.31
+   ],
+   [
+    "you",
+    8.31,
+    8.4
+   ],
+   [
+    "need",
+    8.4,
+    8.61
+   ],
+   [
+    "a",
+    8.61,
+    8.65
+   ],
+   [
+    "supported",
+    8.65,
+    9.18
+   ],
+   [
+    "model",
+    9.18,
+    9.64
+   ],
+   [
+    "opus",
+    9.64,
+    10.03
+   ],
+   [
+    "five",
+    10.03,
+    10.28
+   ],
+   [
+    "point",
+    10.28,
+    10.52
+   ],
+   [
+    "five",
+    10.52,
+    10.84
+   ],
+   [
+    "sonnet",
+    10.84,
+    11.47
+   ],
+   [
+    "five",
+    11.47,
+    11.86
+   ],
+   [
+    "point",
+    11.86,
+    12.08
+   ],
+   [
+    "five",
+    12.08,
+    12.47
+   ],
+   [
+    "haiku",
+    12.47,
+    13.13
+   ],
+   [
+    "five",
+    13.13,
+    13.48
+   ],
+   [
+    "point",
+    13.48,
+    13.61
+   ],
+   [
+    "five",
+    13.61,
+    13.97
+   ],
+   [
+    "or",
+    13.97,
+    14.16
+   ],
+   [
+    "fable",
+    14.16,
+    14.58
+   ],
+   [
+    "five",
+    14.58,
+    14.88
+   ],
+   [
+    "point",
+    14.88,
+    15.19
+   ],
+   [
+    "two",
+    15.19,
+    15.5
+   ]
+  ],
+  "at": 213.4
+ },
+ {
+  "id": "b07-p4",
+  "beat": 7,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "b7_card",
+  "file": "b07-t4.webm",
+  "cut_in": 3.72,
+  "frames": 306,
+  "first": 3.84,
+  "last": 13.72,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "While Code Mode is on, you can't use Remote Control, Claude in Chrome or computer use. And you can only resume the session in the terminal, with Code Mode still on.",
+  "words": [
+   [
+    "while",
+    0.12,
+    0.36
+   ],
+   [
+    "code",
+    0.36,
+    0.66
+   ],
+   [
+    "mode",
+    0.66,
+    0.88
+   ],
+   [
+    "is",
+    0.88,
+    1.03
+   ],
+   [
+    "on(2)",
+    1.03,
+    1.41
+   ],
+   [
+    "you",
+    1.41,
+    1.51
+   ],
+   [
+    "can't",
+    1.51,
+    1.87
+   ],
+   [
+    "use(2)",
+    1.87,
+    2.15
+   ],
+   [
+    "remote",
+    2.15,
+    2.5
+   ],
+   [
+    "control",
+    2.5,
+    3.16
+   ],
+   [
+    "claude",
+    3.41,
+    3.9
+   ],
+   [
+    "in",
+    3.9,
+    4.05
+   ],
+   [
+    "chrome",
+    4.05,
+    4.51
+   ],
+   [
+    "or",
+    4.51,
+    4.85
+   ],
+   [
+    "computer",
+    4.85,
+    5.33
+   ],
+   [
+    "use",
+    5.33,
+    5.77
+   ],
+   [
+    "and",
+    5.97,
+    6.06
+   ],
+   [
+    "you",
+    6.06,
+    6.14
+   ],
+   [
+    "can(2)",
+    6.14,
+    6.28
+   ],
+   [
+    "only",
+    6.28,
+    6.63
+   ],
+   [
+    "resume",
+    6.63,
+    7.17
+   ],
+   [
+    "the",
+    7.17,
+    7.26
+   ],
+   [
+    "session",
+    7.26,
+    7.66
+   ],
+   [
+    "in",
+    7.66,
+    7.77
+   ],
+   [
+    "the",
+    7.77,
+    7.87
+   ],
+   [
+    "terminal",
+    7.87,
+    8.38
+   ],
+   [
+    "with(2)",
+    8.38,
+    8.64
+   ],
+   [
+    "code",
+    8.64,
+    8.96
+   ],
+   [
+    "mode",
+    8.96,
+    9.27
+   ],
+   [
+    "still",
+    9.27,
+    9.58
+   ],
+   [
+    "on(2)",
+    9.58,
+    9.88
+   ]
+  ],
+  "at": 229.133
+ },
+ {
+  "id": "b07-p5",
+  "beat": 7,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b07-t5.webm",
+  "cut_in": 3.77,
+  "frames": 115,
+  "first": 3.89,
+  "last": 7.19,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "There are a few more requirements in the docs. I'll link the page below.",
+  "words": [
+   [
+    "there",
+    0.12,
+    0.25
+   ],
+   [
+    "are",
+    0.25,
+    0.43
+   ],
+   [
+    "a",
+    0.43,
+    0.46
+   ],
+   [
+    "few",
+    0.46,
+    0.7
+   ],
+   [
+    "more",
+    0.7,
+    0.94
+   ],
+   [
+    "requirements",
+    0.94,
+    1.49
+   ],
+   [
+    "in",
+    1.49,
+    1.56
+   ],
+   [
+    "the",
+    1.56,
+    1.65
+   ],
+   [
+    "docs",
+    1.65,
+    2.28
+   ],
+   [
+    "i'll",
+    2.28,
+    2.4
+   ],
+   [
+    "link",
+    2.4,
+    2.59
+   ],
+   [
+    "the",
+    2.59,
+    2.67
+   ],
+   [
+    "page",
+    2.67,
+    2.97
+   ],
+   [
+    "below",
+    2.97,
+    3.4
+   ]
+  ],
+  "at": 239.333
+ },
+ {
+  "id": "b08-p1",
+  "beat": 8,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b08-t1.webm",
+  "cut_in": 3.76,
+  "frames": 191,
+  "first": 3.96,
+  "last": 9.93,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "The section I'd read twice is permissions, because Code Mode changes when things get checked.",
+  "words": [
+   [
+    "the",
+    0.2,
+    0.29
+   ],
+   [
+    "section",
+    0.29,
+    1.01
+   ],
+   [
+    "i'd",
+    1.01,
+    1.44
+   ],
+   [
+    "read(2)",
+    1.44,
+    1.68
+   ],
+   [
+    "twice",
+    1.68,
+    2.21
+   ],
+   [
+    "is",
+    2.21,
+    2.35
+   ],
+   [
+    "permissions",
+    2.35,
+    3.14
+   ],
+   [
+    "because(2)",
+    3.14,
+    3.5
+   ],
+   [
+    "code",
+    3.5,
+    3.8
+   ],
+   [
+    "mode",
+    3.8,
+    4.09
+   ],
+   [
+    "changes(2)",
+    4.09,
+    4.67
+   ],
+   [
+    "when(2)",
+    4.67,
+    5.01
+   ],
+   [
+    "things",
+    5.01,
+    5.49
+   ],
+   [
+    "get(2)",
+    5.49,
+    5.68
+   ],
+   [
+    "checked",
+    5.68,
+    6.17
+   ]
+  ],
+  "at": 243.167
+ },
+ {
+  "id": "b08-p2",
+  "beat": 8,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b08-t2.webm",
+  "cut_in": 3.88,
+  "frames": 354,
+  "first": 4.0,
+  "last": 15.27,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "Here's what stays the same. Every tool call the code makes still goes through your deny rules, your ask rules and your PreToolUse hooks, under the tool's usual name, like Bash.",
+  "words": [
+   [
+    "here's",
+    0.12,
+    0.35
+   ],
+   [
+    "what",
+    0.35,
+    0.5
+   ],
+   [
+    "stays",
+    0.5,
+    0.86
+   ],
+   [
+    "the",
+    0.86,
+    0.95
+   ],
+   [
+    "same",
+    0.95,
+    1.4
+   ],
+   [
+    "every(2)",
+    1.58,
+    1.83
+   ],
+   [
+    "tool",
+    1.83,
+    2.09
+   ],
+   [
+    "call",
+    2.09,
+    2.39
+   ],
+   [
+    "the",
+    2.39,
+    2.48
+   ],
+   [
+    "code",
+    2.48,
+    2.91
+   ],
+   [
+    "makes",
+    2.91,
+    3.42
+   ],
+   [
+    "still",
+    3.42,
+    3.73
+   ],
+   [
+    "goes",
+    3.73,
+    4.0
+   ],
+   [
+    "through",
+    4.0,
+    4.23
+   ],
+   [
+    "your(2)",
+    4.23,
+    4.36
+   ],
+   [
+    "deny",
+    4.36,
+    4.72
+   ],
+   [
+    "rules",
+    4.72,
+    5.39
+   ],
+   [
+    "your(2)",
+    5.39,
+    5.59
+   ],
+   [
+    "ask",
+    5.59,
+    6.04
+   ],
+   [
+    "rules",
+    6.04,
+    6.44
+   ],
+   [
+    "and",
+    6.44,
+    6.56
+   ],
+   [
+    "your(2)",
+    6.56,
+    6.67
+   ],
+   [
+    "pretooluse",
+    6.67,
+    7.68
+   ],
+   [
+    "hooks",
+    7.68,
+    8.28
+   ],
+   [
+    "under",
+    8.66,
+    8.92
+   ],
+   [
+    "the(2)",
+    8.92,
+    9.0
+   ],
+   [
+    "tool's",
+    9.0,
+    9.58
+   ],
+   [
+    "usual",
+    9.58,
+    10.17
+   ],
+   [
+    "name",
+    10.17,
+    10.66
+   ],
+   [
+    "like",
+    10.66,
+    10.87
+   ],
+   [
+    "bash",
+    10.87,
+    11.39
+   ]
+  ],
+  "at": 249.533
+ },
+ {
+  "id": "b08-p3",
+  "beat": 8,
+  "kind": "vo",
+  "graphic": "Graphic 5",
+  "frame": "mg5_permissions",
+  "file": "b08-t3.webm",
+  "cut_in": 3.72,
+  "frames": 318,
+  "first": 3.92,
+  "last": 14.13,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "What changes is the review on top of that. In auto mode, the classifier reviews each piece of code once, before it runs. It doesn't review each tool call.",
+  "words": [
+   [
+    "what",
+    0.2,
+    0.41
+   ],
+   [
+    "changes(2)",
+    0.41,
+    1.28
+   ],
+   [
+    "is",
+    1.28,
+    1.48
+   ],
+   [
+    "the",
+    1.48,
+    1.57
+   ],
+   [
+    "review",
+    1.57,
+    2.14
+   ],
+   [
+    "on(2)",
+    2.14,
+    2.34
+   ],
+   [
+    "top",
+    2.34,
+    2.71
+   ],
+   [
+    "of",
+    2.71,
+    2.79
+   ],
+   [
+    "that",
+    2.79,
+    3.26
+   ],
+   [
+    "in",
+    3.26,
+    3.45
+   ],
+   [
+    "auto",
+    3.45,
+    3.74
+   ],
+   [
+    "mode",
+    3.74,
+    3.98
+   ],
+   [
+    "the",
+    3.98,
+    4.05
+   ],
+   [
+    "classifier",
+    4.05,
+    4.65
+   ],
+   [
+    "reviews(2)",
+    4.65,
+    5.36
+   ],
+   [
+    "each",
+    5.36,
+    5.69
+   ],
+   [
+    "piece",
+    5.69,
+    6.16
+   ],
+   [
+    "of",
+    6.16,
+    6.29
+   ],
+   [
+    "code",
+    6.29,
+    6.67
+   ],
+   [
+    "once",
+    6.67,
+    7.22
+   ],
+   [
+    "before",
+    7.22,
+    7.63
+   ],
+   [
+    "it",
+    7.63,
+    7.71
+   ],
+   [
+    "runs",
+    7.71,
+    8.16
+   ],
+   [
+    "it",
+    8.41,
+    8.52
+   ],
+   [
+    "doesn't(2)",
+    8.52,
+    8.79
+   ],
+   [
+    "review",
+    8.79,
+    9.35
+   ],
+   [
+    "each",
+    9.35,
+    9.74
+   ],
+   [
+    "tool",
+    9.74,
+    10.02
+   ],
+   [
+    "call",
+    10.02,
+    10.38
+   ]
+  ],
+  "at": 261.333
+ },
+ {
+  "id": "b08-p4",
+  "beat": 8,
+  "kind": "vo",
+  "graphic": "Graphic 5",
+  "frame": "mg5_permissions",
+  "file": "b08-t4.webm",
+  "cut_in": 3.88,
+  "frames": 296,
+  "first": 4.0,
+  "last": 13.54,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "And it can't see values computed at run time, like a file path taken from search output. So if there's a call you must control, keep a rule or a hook for it.",
+  "words": [
+   [
+    "and",
+    0.12,
+    0.22
+   ],
+   [
+    "it",
+    0.22,
+    0.32
+   ],
+   [
+    "can't",
+    0.32,
+    0.63
+   ],
+   [
+    "see",
+    0.63,
+    0.83
+   ],
+   [
+    "values",
+    0.83,
+    1.33
+   ],
+   [
+    "computed(2)",
+    1.33,
+    1.82
+   ],
+   [
+    "at",
+    1.82,
+    1.97
+   ],
+   [
+    "run",
+    1.97,
+    2.19
+   ],
+   [
+    "time",
+    2.19,
+    2.57
+   ],
+   [
+    "like",
+    2.8,
+    3.0
+   ],
+   [
+    "a",
+    3.0,
+    3.03
+   ],
+   [
+    "file",
+    3.03,
+    3.32
+   ],
+   [
+    "path",
+    3.32,
+    3.62
+   ],
+   [
+    "taken",
+    3.62,
+    3.96
+   ],
+   [
+    "from",
+    3.96,
+    4.16
+   ],
+   [
+    "search",
+    4.16,
+    4.48
+   ],
+   [
+    "output",
+    4.48,
+    5.21
+   ],
+   [
+    "so",
+    5.21,
+    5.64
+   ],
+   [
+    "if",
+    5.64,
+    5.78
+   ],
+   [
+    "there's",
+    5.78,
+    6.12
+   ],
+   [
+    "a",
+    6.12,
+    6.27
+   ],
+   [
+    "call",
+    6.27,
+    6.57
+   ],
+   [
+    "you",
+    6.57,
+    6.74
+   ],
+   [
+    "must",
+    6.74,
+    7.21
+   ],
+   [
+    "control",
+    7.21,
+    7.89
+   ],
+   [
+    "keep",
+    8.13,
+    8.33
+   ],
+   [
+    "a",
+    8.33,
+    8.37
+   ],
+   [
+    "rule",
+    8.37,
+    8.8
+   ],
+   [
+    "or",
+    8.8,
+    9.02
+   ],
+   [
+    "a",
+    9.02,
+    9.05
+   ],
+   [
+    "hook",
+    9.05,
+    9.25
+   ],
+   [
+    "for",
+    9.25,
+    9.55
+   ],
+   [
+    "it",
+    9.55,
+    9.62
+   ]
+  ],
+  "at": 271.933
+ },
+ {
+  "id": "b08-p5",
+  "beat": 8,
+  "kind": "vo",
+  "graphic": "Graphic 5",
+  "frame": "mg5_permissions",
+  "file": "b08-t5.webm",
+  "cut_in": 3.87,
+  "frames": 214,
+  "first": 3.99,
+  "last": 10.6,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "In the other permission modes, the code starts without a review, and you're prompted for each tool call that would prompt you in that mode.",
+  "words": [
+   [
+    "in",
+    0.12,
+    0.21
+   ],
+   [
+    "the(2)",
+    0.21,
+    0.34
+   ],
+   [
+    "other",
+    0.34,
+    0.5
+   ],
+   [
+    "permission",
+    0.5,
+    0.97
+   ],
+   [
+    "modes",
+    0.97,
+    1.55
+   ],
+   [
+    "the",
+    1.55,
+    1.69
+   ],
+   [
+    "code",
+    1.69,
+    2.03
+   ],
+   [
+    "starts",
+    2.03,
+    2.52
+   ],
+   [
+    "without",
+    2.52,
+    2.78
+   ],
+   [
+    "a",
+    2.78,
+    2.82
+   ],
+   [
+    "review",
+    2.82,
+    3.43
+   ],
+   [
+    "and",
+    3.43,
+    3.58
+   ],
+   [
+    "you're",
+    3.58,
+    3.72
+   ],
+   [
+    "prompted",
+    3.72,
+    4.22
+   ],
+   [
+    "for(2)",
+    4.22,
+    4.39
+   ],
+   [
+    "each",
+    4.39,
+    4.6
+   ],
+   [
+    "tool",
+    4.6,
+    4.83
+   ],
+   [
+    "call",
+    4.83,
+    5.14
+   ],
+   [
+    "that(2)",
+    5.14,
+    5.25
+   ],
+   [
+    "would",
+    5.25,
+    5.42
+   ],
+   [
+    "prompt",
+    5.42,
+    5.84
+   ],
+   [
+    "you",
+    5.84,
+    6.0
+   ],
+   [
+    "in",
+    6.0,
+    6.11
+   ],
+   [
+    "that",
+    6.11,
+    6.32
+   ],
+   [
+    "mode",
+    6.32,
+    6.73
+   ]
+  ],
+  "at": 281.8
+ },
+ {
+  "id": "b08-p6",
+  "beat": 8,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b08-t6.webm",
+  "cut_in": 3.64,
+  "frames": 374,
+  "first": 3.84,
+  "last": 15.69,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "One tip if you write hooks. In Code Mode, a git push in a folder named app can reach your hook as cd app, and-and, git push. So make your hook check each part of a command, the way Bash rules do.",
+  "words": [
+   [
+    "one",
+    0.2,
+    0.38
+   ],
+   [
+    "tip",
+    0.38,
+    0.67
+   ],
+   [
+    "if",
+    0.67,
+    0.81
+   ],
+   [
+    "you",
+    0.81,
+    0.98
+   ],
+   [
+    "write",
+    0.98,
+    1.2
+   ],
+   [
+    "hooks",
+    1.2,
+    1.74
+   ],
+   [
+    "in",
+    1.74,
+    1.93
+   ],
+   [
+    "code",
+    1.93,
+    2.19
+   ],
+   [
+    "mode",
+    2.19,
+    2.42
+   ],
+   [
+    "a",
+    2.42,
+    2.54
+   ],
+   [
+    "git",
+    2.54,
+    2.8
+   ],
+   [
+    "push",
+    2.8,
+    3.13
+   ],
+   [
+    "in",
+    3.13,
+    3.21
+   ],
+   [
+    "a",
+    3.21,
+    3.25
+   ],
+   [
+    "folder",
+    3.25,
+    3.64
+   ],
+   [
+    "named",
+    3.64,
+    3.92
+   ],
+   [
+    "app",
+    3.92,
+    4.32
+   ],
+   [
+    "can(2)",
+    4.32,
+    4.5
+   ],
+   [
+    "reach",
+    4.5,
+    4.72
+   ],
+   [
+    "your(2)",
+    4.72,
+    4.82
+   ],
+   [
+    "hook",
+    4.82,
+    5.22
+   ],
+   [
+    "as",
+    5.22,
+    5.35
+   ],
+   [
+    "cd",
+    5.35,
+    5.79
+   ],
+   [
+    "app",
+    5.79,
+    6.17
+   ],
+   [
+    "and(2)",
+    6.43,
+    6.97
+   ],
+   [
+    "and(2)",
+    6.97,
+    7.06
+   ],
+   [
+    "git",
+    7.06,
+    7.29
+   ],
+   [
+    "push",
+    7.29,
+    7.74
+   ],
+   [
+    "so",
+    8.22,
+    8.35
+   ],
+   [
+    "make",
+    8.35,
+    8.55
+   ],
+   [
+    "your(2)",
+    8.55,
+    8.67
+   ],
+   [
+    "hook",
+    8.67,
+    8.93
+   ],
+   [
+    "check",
+    8.93,
+    9.46
+   ],
+   [
+    "each",
+    9.46,
+    9.73
+   ],
+   [
+    "part",
+    9.73,
+    9.99
+   ],
+   [
+    "of",
+    9.99,
+    10.06
+   ],
+   [
+    "a",
+    10.06,
+    10.1
+   ],
+   [
+    "command",
+    10.1,
+    10.63
+   ],
+   [
+    "the",
+    10.63,
+    10.85
+   ],
+   [
+    "way",
+    10.85,
+    11.04
+   ],
+   [
+    "bash",
+    11.04,
+    11.41
+   ],
+   [
+    "rules",
+    11.41,
+    11.73
+   ],
+   [
+    "do",
+    11.73,
+    12.02
+   ]
+  ],
+  "at": 288.933
+ },
+ {
+  "id": "b09-p1",
+  "beat": 9,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b09-t1.webm",
+  "cut_in": 3.51,
+  "frames": 89,
+  "first": 3.71,
+  "last": 6.06,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "Long-running code works two ways.",
+  "words": [
+   [
+    "long",
+    0.2,
+    0.44
+   ],
+   [
+    "running",
+    0.44,
+    0.75
+   ],
+   [
+    "code",
+    0.75,
+    1.1
+   ],
+   [
+    "works",
+    1.1,
+    1.53
+   ],
+   [
+    "two",
+    1.53,
+    1.84
+   ],
+   [
+    "ways",
+    1.84,
+    2.55
+   ]
+  ],
+  "at": 301.4
+ },
+ {
+  "id": "b09-p2",
+  "beat": 9,
+  "kind": "vo",
+  "graphic": "Graphic 6",
+  "frame": "mg6_long",
+  "file": "b09-t2.webm",
+  "cut_in": 3.57,
+  "frames": 287,
+  "first": 3.77,
+  "last": 12.94,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "If Claude waits for the code, it answers after the code finishes, and the code stops after ten minutes. That includes any time you spend at a permission prompt.",
+  "words": [
+   [
+    "if",
+    0.2,
+    0.33
+   ],
+   [
+    "claude",
+    0.33,
+    0.67
+   ],
+   [
+    "waits",
+    0.67,
+    1.09
+   ],
+   [
+    "for(2)",
+    1.09,
+    1.21
+   ],
+   [
+    "the",
+    1.21,
+    1.29
+   ],
+   [
+    "code",
+    1.29,
+    1.65
+   ],
+   [
+    "it",
+    1.65,
+    1.89
+   ],
+   [
+    "answers",
+    1.89,
+    2.42
+   ],
+   [
+    "after",
+    2.42,
+    2.77
+   ],
+   [
+    "the(2)",
+    2.77,
+    2.87
+   ],
+   [
+    "code",
+    2.87,
+    3.17
+   ],
+   [
+    "finishes",
+    3.17,
+    4.0
+   ],
+   [
+    "and(2)",
+    4.0,
+    4.16
+   ],
+   [
+    "the(2)",
+    4.16,
+    4.23
+   ],
+   [
+    "code",
+    4.23,
+    4.6
+   ],
+   [
+    "stops",
+    4.6,
+    5.08
+   ],
+   [
+    "after",
+    5.08,
+    5.36
+   ],
+   [
+    "ten",
+    5.36,
+    5.56
+   ],
+   [
+    "minutes",
+    5.56,
+    6.03
+   ],
+   [
+    "that",
+    6.03,
+    6.56
+   ],
+   [
+    "includes",
+    6.56,
+    7.14
+   ],
+   [
+    "any",
+    7.14,
+    7.38
+   ],
+   [
+    "time",
+    7.38,
+    7.7
+   ],
+   [
+    "you",
+    7.7,
+    7.79
+   ],
+   [
+    "spend",
+    7.79,
+    8.18
+   ],
+   [
+    "at",
+    8.18,
+    8.39
+   ],
+   [
+    "a",
+    8.39,
+    8.43
+   ],
+   [
+    "permission",
+    8.43,
+    8.88
+   ],
+   [
+    "prompt",
+    8.88,
+    9.37
+   ]
+  ],
+  "at": 304.367
+ },
+ {
+  "id": "b09-p3",
+  "beat": 9,
+  "kind": "vo",
+  "graphic": "Graphic 6",
+  "frame": "mg6_long",
+  "file": "b09-t3.webm",
+  "cut_in": 4.05,
+  "frames": 186,
+  "first": 4.17,
+  "last": 9.82,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "If the code runs in the background, you can keep talking to Claude, and the code can run for up to two hours.",
+  "words": [
+   [
+    "if",
+    0.12,
+    0.25
+   ],
+   [
+    "the",
+    0.25,
+    0.36
+   ],
+   [
+    "code",
+    0.36,
+    0.67
+   ],
+   [
+    "runs",
+    0.67,
+    1.05
+   ],
+   [
+    "in",
+    1.05,
+    1.12
+   ],
+   [
+    "the",
+    1.12,
+    1.19
+   ],
+   [
+    "background",
+    1.19,
+    1.89
+   ],
+   [
+    "you",
+    1.89,
+    1.97
+   ],
+   [
+    "can(2)",
+    1.97,
+    2.12
+   ],
+   [
+    "keep",
+    2.12,
+    2.36
+   ],
+   [
+    "talking",
+    2.36,
+    2.69
+   ],
+   [
+    "to(3)",
+    2.69,
+    2.76
+   ],
+   [
+    "claude",
+    2.76,
+    3.39
+   ],
+   [
+    "and(2)",
+    3.39,
+    3.52
+   ],
+   [
+    "the(2)",
+    3.52,
+    3.58
+   ],
+   [
+    "code",
+    3.58,
+    3.88
+   ],
+   [
+    "can(2)",
+    3.88,
+    4.17
+   ],
+   [
+    "run",
+    4.17,
+    4.42
+   ],
+   [
+    "for(2)",
+    4.42,
+    4.68
+   ],
+   [
+    "up",
+    4.68,
+    4.79
+   ],
+   [
+    "to(3)",
+    4.79,
+    4.88
+   ],
+   [
+    "two",
+    4.88,
+    5.16
+   ],
+   [
+    "hours",
+    5.16,
+    5.77
+   ]
+  ],
+  "at": 313.933
+ },
+ {
+  "id": "b09-p4",
+  "beat": 9,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b09-t4.webm",
+  "cut_in": 3.6,
+  "frames": 168,
+  "first": 3.8,
+  "last": 8.78,
+  "how": "aligned",
+  "opens": true,
+  "closes": true,
+  "text": "To get background code, start your session in auto mode or bypass-permissions mode.",
+  "words": [
+   [
+    "to(2)",
+    0.2,
+    0.31
+   ],
+   [
+    "get(2)",
+    0.31,
+    0.55
+   ],
+   [
+    "background",
+    0.55,
+    1.05
+   ],
+   [
+    "code",
+    1.05,
+    1.52
+   ],
+   [
+    "start",
+    1.52,
+    1.85
+   ],
+   [
+    "your(2)",
+    1.85,
+    1.95
+   ],
+   [
+    "session",
+    1.95,
+    2.39
+   ],
+   [
+    "in",
+    2.39,
+    2.62
+   ],
+   [
+    "auto",
+    2.62,
+    2.9
+   ],
+   [
+    "mode",
+    2.9,
+    3.39
+   ],
+   [
+    "or",
+    3.39,
+    3.63
+   ],
+   [
+    "bypass",
+    3.63,
+    4.21
+   ],
+   [
+    "permissions",
+    4.21,
+    4.84
+   ],
+   [
+    "mode",
+    4.84,
+    5.17
+   ]
+  ],
+  "at": 320.133
+ },
+ {
+  "id": "b10-p1",
+  "beat": 10,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b10-t1.webm",
+  "cut_in": 3.44,
+  "frames": 483,
+  "first": 3.64,
+  "last": 19.35,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "If you set the variable and nothing changes, look near the top of the session. When Claude Code starts without Code Mode, it shows a line that says Code Mode, experimental, isn't available, and the reason follows on the same line. Slash status shows it too.",
+  "words": [
+   [
+    "if",
+    0.2,
+    0.33
+   ],
+   [
+    "you",
+    0.33,
+    0.45
+   ],
+   [
+    "set",
+    0.45,
+    0.73
+   ],
+   [
+    "the",
+    0.73,
+    0.79
+   ],
+   [
+    "variable",
+    0.79,
+    1.29
+   ],
+   [
+    "and",
+    1.29,
+    1.38
+   ],
+   [
+    "nothing",
+    1.38,
+    1.7
+   ],
+   [
+    "changes(2)",
+    1.7,
+    2.37
+   ],
+   [
+    "look",
+    2.37,
+    2.66
+   ],
+   [
+    "near",
+    2.66,
+    2.88
+   ],
+   [
+    "the",
+    2.88,
+    3.03
+   ],
+   [
+    "top",
+    3.03,
+    3.4
+   ],
+   [
+    "of",
+    3.4,
+    3.46
+   ],
+   [
+    "the",
+    3.46,
+    3.53
+   ],
+   [
+    "session",
+    3.53,
+    4.1
+   ],
+   [
+    "when",
+    4.49,
+    4.64
+   ],
+   [
+    "claude",
+    4.64,
+    5.0
+   ],
+   [
+    "code",
+    5.0,
+    5.26
+   ],
+   [
+    "starts",
+    5.26,
+    5.73
+   ],
+   [
+    "without(2)",
+    5.73,
+    6.06
+   ],
+   [
+    "code",
+    6.06,
+    6.28
+   ],
+   [
+    "mode",
+    6.28,
+    6.71
+   ],
+   [
+    "it",
+    6.71,
+    6.83
+   ],
+   [
+    "shows",
+    6.83,
+    7.18
+   ],
+   [
+    "a",
+    7.18,
+    7.21
+   ],
+   [
+    "line",
+    7.21,
+    7.56
+   ],
+   [
+    "that(2)",
+    7.56,
+    7.73
+   ],
+   [
+    "says(2)",
+    7.73,
+    7.97
+   ],
+   [
+    "code",
+    7.97,
+    8.26
+   ],
+   [
+    "mode",
+    8.26,
+    8.79
+   ],
+   [
+    "experimental",
+    8.79,
+    9.81
+   ],
+   [
+    "isn't(2)",
+    9.81,
+    10.1
+   ],
+   [
+    "available",
+    10.1,
+    10.73
+   ],
+   [
+    "and(2)",
+    11.04,
+    11.16
+   ],
+   [
+    "the",
+    11.16,
+    11.24
+   ],
+   [
+    "reason",
+    11.24,
+    11.69
+   ],
+   [
+    "follows",
+    11.69,
+    12.34
+   ],
+   [
+    "on(2)",
+    12.34,
+    12.51
+   ],
+   [
+    "the",
+    12.51,
+    12.58
+   ],
+   [
+    "same",
+    12.58,
+    12.88
+   ],
+   [
+    "line",
+    12.88,
+    13.23
+   ],
+   [
+    "slash",
+    13.57,
+    14.13
+   ],
+   [
+    "status",
+    14.27,
+    15.07
+   ],
+   [
+    "shows",
+    15.07,
+    15.43
+   ],
+   [
+    "it",
+    15.43,
+    15.55
+   ],
+   [
+    "too",
+    15.55,
+    15.86
+   ]
+  ],
+  "at": 325.733
+ },
+ {
+  "id": "b10-p2",
+  "beat": 10,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b10-t2.webm",
+  "cut_in": 3.77,
+  "frames": 259,
+  "first": 3.89,
+  "last": 11.98,
+  "how": "aligned",
+  "opens": false,
+  "closes": true,
+  "text": "The docs have a table with a fix for each reason. If there's no line at all, check your version, then check that the variable really is set to 1.",
+  "words": [
+   [
+    "the",
+    0.12,
+    0.19
+   ],
+   [
+    "docs",
+    0.19,
+    0.55
+   ],
+   [
+    "have",
+    0.55,
+    0.7
+   ],
+   [
+    "a",
+    0.7,
+    0.75
+   ],
+   [
+    "table",
+    0.75,
+    1.19
+   ],
+   [
+    "with(2)",
+    1.19,
+    1.4
+   ],
+   [
+    "a",
+    1.4,
+    1.44
+   ],
+   [
+    "fix",
+    1.44,
+    1.78
+   ],
+   [
+    "for(2)",
+    1.78,
+    1.98
+   ],
+   [
+    "each",
+    1.98,
+    2.34
+   ],
+   [
+    "reason",
+    2.34,
+    2.79
+   ],
+   [
+    "if",
+    3.14,
+    3.24
+   ],
+   [
+    "there's",
+    3.24,
+    3.56
+   ],
+   [
+    "no",
+    3.56,
+    3.71
+   ],
+   [
+    "line",
+    3.71,
+    3.98
+   ],
+   [
+    "at",
+    3.98,
+    4.07
+   ],
+   [
+    "all",
+    4.07,
+    4.41
+   ],
+   [
+    "check",
+    4.41,
+    4.71
+   ],
+   [
+    "your(2)",
+    4.71,
+    4.81
+   ],
+   [
+    "version",
+    4.81,
+    5.35
+   ],
+   [
+    "then",
+    5.35,
+    5.63
+   ],
+   [
+    "check",
+    5.63,
+    5.94
+   ],
+   [
+    "that(2)",
+    5.94,
+    6.07
+   ],
+   [
+    "the",
+    6.07,
+    6.13
+   ],
+   [
+    "variable",
+    6.13,
+    6.6
+   ],
+   [
+    "really",
+    6.6,
+    7.15
+   ],
+   [
+    "is",
+    7.15,
+    7.38
+   ],
+   [
+    "set",
+    7.38,
+    7.68
+   ],
+   [
+    "to(3)",
+    7.68,
+    7.76
+   ],
+   [
+    "one",
+    7.76,
+    8.13
+   ]
+  ],
+  "at": 341.833
+ },
+ {
+  "id": "b11-p1",
+  "beat": 11,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b11-t1.webm",
+  "cut_in": 3.46,
+  "frames": 252,
+  "first": 3.66,
+  "last": 11.67,
+  "how": "aligned",
+  "opens": true,
+  "closes": false,
+  "text": "That's Code Mode. You write the same prompts, and Claude writes one piece of JavaScript to make the tool calls instead of asking for them one at a time.",
+  "words": [
+   [
+    "that's",
+    0.2,
+    0.48
+   ],
+   [
+    "code",
+    0.48,
+    0.76
+   ],
+   [
+    "mode",
+    0.76,
+    1.35
+   ],
+   [
+    "you",
+    1.35,
+    1.48
+   ],
+   [
+    "write",
+    1.48,
+    1.69
+   ],
+   [
+    "the",
+    1.69,
+    1.76
+   ],
+   [
+    "same",
+    1.76,
+    2.14
+   ],
+   [
+    "prompts(2)",
+    2.14,
+    2.67
+   ],
+   [
+    "and(2)",
+    2.67,
+    2.88
+   ],
+   [
+    "claude",
+    2.88,
+    3.19
+   ],
+   [
+    "writes",
+    3.19,
+    3.51
+   ],
+   [
+    "one",
+    3.51,
+    3.83
+   ],
+   [
+    "piece",
+    3.83,
+    4.09
+   ],
+   [
+    "of",
+    4.09,
+    4.16
+   ],
+   [
+    "javascript",
+    4.16,
+    4.82
+   ],
+   [
+    "to(3)",
+    4.82,
+    4.92
+   ],
+   [
+    "make",
+    4.92,
+    5.12
+   ],
+   [
+    "the",
+    5.12,
+    5.19
+   ],
+   [
+    "tool",
+    5.19,
+    5.51
+   ],
+   [
+    "calls",
+    5.51,
+    5.95
+   ],
+   [
+    "instead",
+    5.95,
+    6.31
+   ],
+   [
+    "of",
+    6.31,
+    6.52
+   ],
+   [
+    "asking",
+    6.52,
+    7.0
+   ],
+   [
+    "for",
+    7.0,
+    7.23
+   ],
+   [
+    "them(2)",
+    7.23,
+    7.44
+   ],
+   [
+    "one",
+    7.44,
+    7.62
+   ],
+   [
+    "at",
+    7.62,
+    7.71
+   ],
+   [
+    "a",
+    7.71,
+    7.77
+   ],
+   [
+    "time",
+    7.77,
+    8.2
+   ]
+  ],
+  "at": 350.467
+ },
+ {
+  "id": "b11-p2",
+  "beat": 11,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b11-t2.webm",
+  "cut_in": 3.79,
+  "frames": 416,
+  "first": 3.91,
+  "last": 17.45,
+  "how": "aligned",
+  "opens": false,
+  "closes": false,
+  "text": "Try it in a project you know, on a task with a lot of tool calls, and press Control-O to read what it wrote. If something's off, run slash feedback. And to turn it off, remove the variable or set it to 0, then start a new session.",
+  "words": [
+   [
+    "try",
+    0.12,
+    0.48
+   ],
+   [
+    "it",
+    0.48,
+    0.55
+   ],
+   [
+    "in",
+    0.55,
+    0.7
+   ],
+   [
+    "a",
+    0.7,
+    0.75
+   ],
+   [
+    "project",
+    0.75,
+    1.35
+   ],
+   [
+    "you",
+    1.35,
+    1.49
+   ],
+   [
+    "know",
+    1.49,
+    1.85
+   ],
+   [
+    "on(2)",
+    1.85,
+    1.99
+   ],
+   [
+    "a",
+    1.99,
+    2.03
+   ],
+   [
+    "task",
+    2.03,
+    2.44
+   ],
+   [
+    "with(2)",
+    2.44,
+    2.57
+   ],
+   [
+    "a",
+    2.57,
+    2.6
+   ],
+   [
+    "lot",
+    2.6,
+    2.84
+   ],
+   [
+    "of",
+    2.84,
+    2.9
+   ],
+   [
+    "tool",
+    2.9,
+    3.13
+   ],
+   [
+    "calls",
+    3.13,
+    3.58
+   ],
+   [
+    "and(2)",
+    3.58,
+    3.72
+   ],
+   [
+    "press",
+    3.72,
+    3.98
+   ],
+   [
+    "control",
+    3.98,
+    4.46
+   ],
+   [
+    "o",
+    4.46,
+    4.69
+   ],
+   [
+    "to",
+    4.69,
+    4.95
+   ],
+   [
+    "read(2)",
+    4.95,
+    5.26
+   ],
+   [
+    "what",
+    5.26,
+    5.42
+   ],
+   [
+    "it",
+    5.42,
+    5.52
+   ],
+   [
+    "wrote",
+    5.52,
+    5.91
+   ],
+   [
+    "if",
+    6.21,
+    6.31
+   ],
+   [
+    "something's",
+    6.31,
+    6.75
+   ],
+   [
+    "off",
+    6.75,
+    7.18
+   ],
+   [
+    "run",
+    7.18,
+    7.54
+   ],
+   [
+    "slash",
+    7.54,
+    7.99
+   ],
+   [
+    "feedback",
+    7.99,
+    8.79
+   ],
+   [
+    "and(2)",
+    8.79,
+    8.96
+   ],
+   [
+    "to(3)",
+    8.96,
+    9.03
+   ],
+   [
+    "turn",
+    9.03,
+    9.33
+   ],
+   [
+    "it",
+    9.33,
+    9.44
+   ],
+   [
+    "off",
+    9.44,
+    9.84
+   ],
+   [
+    "remove",
+    9.84,
+    10.18
+   ],
+   [
+    "the",
+    10.18,
+    10.26
+   ],
+   [
+    "variable",
+    10.26,
+    10.87
+   ],
+   [
+    "or",
+    10.87,
+    11.05
+   ],
+   [
+    "set",
+    11.05,
+    11.34
+   ],
+   [
+    "it",
+    11.34,
+    11.47
+   ],
+   [
+    "to(2)",
+    11.47,
+    11.57
+   ],
+   [
+    "zero(2)",
+    11.57,
+    12.08
+   ],
+   [
+    "then",
+    12.42,
+    12.59
+   ],
+   [
+    "start",
+    12.59,
+    12.89
+   ],
+   [
+    "a",
+    12.89,
+    12.94
+   ],
+   [
+    "new(2)",
+    12.94,
+    13.11
+   ],
+   [
+    "session",
+    13.11,
+    13.59
+   ]
+  ],
+  "at": 358.867
+ },
+ {
+  "id": "b11-p3",
+  "beat": 11,
+  "kind": "camera",
+  "graphic": "",
+  "frame": "",
+  "file": "b11-t3.webm",
+  "cut_in": 3.89,
+  "frames": 274,
+  "first": 4.01,
+  "last": 12.12,
+  "how": "energy",
+  "opens": false,
+  "closes": true,
+  "text": "Your sign-off.",
+  "words": [
+   [
+    "your(2)",
+    0.55,
+    1.05
+   ],
+   [
+    "sign",
+    1.05,
+    1.35
+   ],
+   [
+    "off",
+    1.35,
+    1.51
+   ]
+  ],
+  "at": 372.733
+ }
+]

@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+"""Launcher for the studio command line. See "./studio help"."""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+from studiolib.cli import main
+main()

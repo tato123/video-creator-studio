@@ -1,0 +1,51 @@
+{
+  "studio_project": 1,
+  "name": "code-mode",
+  "title": "Code Mode in Claude Code",
+  "source": "https://code.claude.com/docs/en/code-mode",
+  "rev": 17,
+  "takes": "~/Movies/code_mode/takes",
+  "out": "~/Movies/code_mode/takes/cut",
+  "syllables": {
+    "2.1.323": 7,
+    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": 9,
+    "src": 1,
+    "1": 1,
+    "0": 2,
+    "5.5": 3,
+    "5.2": 3,
+    "Control-O": 3,
+    "dash-p": 2,
+    "PreToolUse": 3,
+    "retryPolicy": 5,
+    "and-and": 2,
+    "bypass-permissions": 5,
+    "Long-running": 3,
+    "sign-off": 2
+  },
+  "free_lines": [
+    {
+      "beat": 11,
+      "id": "b11-p3",
+      "text": "Your sign-off.",
+      "note": "say it your way"
+    }
+  ],
+  "pronunciations": {
+    "classifier": "K L AE S AH F AY ER",
+    "pretooluse": "P R IY T UW L Y UW S",
+    "restarts": "R IY S T AA R T S",
+    "retrypolicy": "R IY T R AY P AA L AH S IY",
+    "ripgrep": "R IH P G R EH P",
+    "sdk": "EH S D IY K EY",
+    "src": "S AO R S",
+    "src(2)": "EH S AA R S IY",
+    "tool's": "T UW L Z"
+  },
+  "spoken": {
+    "323": "three two three",
+    "5.5": "five point five",
+    "5.2": "five point two",
+    "2.1.323": "two point one point three two three"
+  }
+}

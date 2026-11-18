@@ -1,0 +1,12 @@
+{
+  "name": "video-creator-studio",
+  "private": true,
+  "description": "Record, cut and finish talking videos, one project folder per video.",
+  "scripts": {
+    "test": "make test"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.0.0",
+    "playwright": "^1.40.0"
+  }
+}

@@ -1,0 +1,69 @@
+{
+ "beats": {
+  "1": {"title": "Cold open", "time": "0:00 to 0:35", "lines": [
+     {"kind": "camera", "src": [0]},
+     {"kind": "camera", "src": [1]},
+     {"kind": "camera", "src": [2]}
+  ]},
+  "2": {"title": "One call at a time, or one piece of code", "time": "0:35 to 1:25", "lines": [
+     {"kind": "vo", "graphic": "Graphic 1", "frame": "mg1_compare", "note": "left column, first call", "src": [0, 0, 3]},
+     {"kind": "vo", "graphic": "Graphic 1", "frame": "mg1_compare", "note": "left column completes", "src": [0, 3, 6]},
+     {"kind": "vo", "graphic": "Graphic 1", "frame": "mg1_compare", "note": "right column, one Code block", "src": [1]},
+     {"kind": "camera", "src": [2]}
+  ]},
+  "3": {"title": "What the code looks like", "time": "1:25 to 2:10", "lines": [
+     {"kind": "camera", "src": [0]},
+     {"kind": "vo", "graphic": "Graphic 2", "frame": "mg2_code", "note": "lines 1 and 2", "src": [1, 0, 2]},
+     {"kind": "vo", "graphic": "Graphic 2", "frame": "mg2_code", "note": "line 3", "src": [1, 2, 3]},
+     {"kind": "vo", "graphic": "Graphic 2", "frame": "mg2_code", "note": "line 4", "src": [1, 3, 4]},
+     {"kind": "camera", "src": [2]}
+  ]},
+  "4": {"title": "What you see in the session", "time": "2:10 to 2:40", "lines": [
+     {"kind": "camera", "src": [0, 0, 1]},
+     {"kind": "vo", "graphic": "Graphic 3", "frame": "mg3a_conversation", "note": "conversation view", "src": [0, 1, 3]},
+     {"kind": "vo", "graphic": "Graphic 3", "frame": "mg3b_transcript", "note": "transcript viewer", "src": [1]}
+  ]},
+  "5": {"title": "When to reach for it", "time": "2:40 to 3:10", "lines": [
+     {"kind": "camera", "src": [0]},
+     {"kind": "camera", "src": [1]},
+     {"kind": "camera", "src": [2]}
+  ]},
+  "6": {"title": "Turn it on", "time": "3:10 to 4:15", "lines": [
+     {"kind": "camera", "src": [0]},
+     {"kind": "vo", "graphic": "Graphic 4", "frame": "mg4a_shell", "note": "launch command", "src": [1]},
+     {"kind": "vo", "graphic": "Graphic 4", "frame": "mg4b_confirm", "note": "confirm prompt", "src": [2, 0, 2]},
+     {"kind": "vo", "graphic": "Graphic 4", "frame": "mg4c_session", "note": "status line", "src": [2, 2, 3]},
+     {"kind": "vo", "graphic": "Graphic 4", "frame": "mg4c_session", "note": "sample prompt types in", "src": [3, 0, 2]},
+     {"kind": "camera", "src": [3, 2, 3]}
+  ]},
+  "7": {"title": "The fine print", "time": "4:15 to 5:10", "lines": [
+     {"kind": "camera", "src": [0]},
+     {"kind": "camera", "frame": "b7_card", "note": "optional card beside you", "src": [1]},
+     {"kind": "camera", "frame": "b7_card", "note": "optional card beside you", "src": [2]},
+     {"kind": "camera", "frame": "b7_card", "note": "optional card beside you", "src": [3]},
+     {"kind": "camera", "src": [4]}
+  ]},
+  "8": {"title": "Permissions", "time": "5:10 to 6:25", "lines": [
+     {"kind": "camera", "src": [0]},
+     {"kind": "camera", "src": [1]},
+     {"kind": "vo", "graphic": "Graphic 5", "frame": "mg5_permissions", "note": "auto mode lane", "src": [2, 0, 3]},
+     {"kind": "vo", "graphic": "Graphic 5", "frame": "mg5_permissions", "note": "amber note", "src": [2, 3, 5]},
+     {"kind": "vo", "graphic": "Graphic 5", "frame": "mg5_permissions", "note": "second lane", "src": [3]},
+     {"kind": "camera", "src": [4]}
+  ]},
+  "9": {"title": "Long-running code", "time": "6:25 to 6:55", "lines": [
+     {"kind": "camera", "src": [0, 0, 1]},
+     {"kind": "vo", "graphic": "Graphic 6", "frame": "mg6_long", "note": "Waiting bar", "src": [0, 1, 3]},
+     {"kind": "vo", "graphic": "Graphic 6", "frame": "mg6_long", "note": "Background bar", "src": [1, 0, 1]},
+     {"kind": "camera", "src": [1, 1, 2]}
+  ]},
+  "10": {"title": "When it doesn't start", "time": "6:55 to 7:25", "lines": [
+     {"kind": "camera", "src": [0]},
+     {"kind": "camera", "src": [1]}
+  ]},
+  "11": {"title": "Outro", "time": "7:25 to 8:00", "lines": [
+     {"kind": "camera", "src": [0]},
+     {"kind": "camera", "src": [1]}
+  ]}
+ }
+}

@@ -1,0 +1,23 @@
+# local state: the list of projects on this machine
+.studio/
+# dependencies and downloaded models
+node_modules
+models
+__pycache__/
+*.pyc
+# media and anything the studio can rebuild, for projects kept inside this folder
+projects/*/takes/
+projects/*/work/
+projects/*/out/
+projects/*/recorder.html
+projects/*/edit/wav
+projects/*/edit/parts*
+projects/*/edit/clips
+projects/*/edit/anim
+projects/*/edit/stills
+projects/*/edit/*.mov
+projects/*/edit/*.mp4
+projects/*/graphics/html/
+projects/*/graphics/out/
+*.tar.gz
+.DS_Store

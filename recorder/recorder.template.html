@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recorder</title>
+<style>
+:root{--bg:#0E1014;--panel:#151920;--panel2:#1B2029;--line:#2B313C;--line2:#465063;--text:#E9EBEF;--dim:#98A1B0;--faint:#667080;
+--accent:#6CB6FF;--amber:#F2B84B;--green:#56C891;--red:#F2606A;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+kbd{font:600 11px/1 var(--mono);padding:3px 6px;border-radius:5px;border:1px solid var(--line2);border-bottom-width:2px;color:var(--dim);margin-left:8px;background:rgba(0,0,0,.25)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 14px;cursor:pointer;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center}
+.btn:hover:not(:disabled){border-color:var(--line2)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.rec{background:var(--red);border-color:var(--red);color:#fff}
+.btn.rec kbd{color:#fff;border-color:rgba(255,255,255,.5)}
+.btn.save{background:var(--green);border-color:var(--green);color:#08130D}
+.btn.save kbd{color:#08130D;border-color:rgba(0,0,0,.4)}
+.btn.ok{border-color:var(--green);color:var(--green)}
+.btn.small{padding:5px 10px;font-size:13px;border-radius:7px}
+
+/* ---------- recorder window ---------- */
+#main{height:100%;display:grid;grid-template-rows:auto auto 1fr}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.brand{font-weight:650;font-size:16px}
+.brand span{color:var(--dim);font-weight:450;margin-left:8px}
+.spacer{flex:1}
+#folderState{color:var(--dim);font-size:13px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#folderState b{color:var(--green);font-weight:600}
+.banner{padding:10px 20px;background:rgba(242,184,75,.12);border-bottom:1px solid rgba(242,184,75,.4);color:#F6D08A;font-size:14px}
+.cols{display:grid;grid-template-columns:230px minmax(420px,1fr) minmax(400px,1.1fr);min-height:0}
+.cols>*{min-height:0;overflow:auto}
+nav{border-right:1px solid var(--line);padding:12px 10px}
+.navhead{font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:6px 10px 10px}
+.beat{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:baseline;padding:9px 10px;border-radius:9px;cursor:pointer;border:1px solid transparent}
+.beat:hover{background:var(--panel)}
+.beat.cur{background:var(--panel2);border-color:var(--line)}
+.beat .n{color:var(--faint);font:600 12px var(--mono)}
+.beat .t{font-size:14px;line-height:1.3}
+.beat .s{font:600 12px var(--mono);color:var(--faint)}
+.beat .s.done{color:var(--green)}
+.beat .s.part{color:var(--amber)}
+.stage{padding:18px 20px}
+.videoWrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.videoWrap.live{border-color:var(--red);box-shadow:0 0 0 2px rgba(242,96,106,.35)}
+#preview{width:100%;height:100%;object-fit:cover;display:block}
+#preview.mirror{transform:scaleX(-1)}
+.recBadge{position:absolute;left:14px;top:14px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:999px;font:600 14px var(--mono)}
+.recBadge i{width:10px;height:10px;border-radius:50%;background:var(--red)}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 140px/1 var(--sans);background:rgba(0,0,0,.35)}
+.camInfo{position:absolute;right:12px;top:14px;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:999px;font:500 12px var(--mono);color:var(--dim)}
+.noCam{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--dim);text-align:center;padding:30px}
+.meter{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.08)}
+#meterFill{height:100%;width:0;background:var(--green)}
+#meterFill.hot{background:var(--red)}
+.controls{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin-top:14px}
+.controls .btn{justify-content:center}
+.status{color:var(--dim);font-size:14px;margin:10px 0 0 2px;min-height:21px}
+.devices{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:14px;padding-top:16px;border-top:1px solid var(--line)}
+.devices label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim);min-width:0}
+.devices select,.devices input[type=number]{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:13px;color:var(--text);min-width:0;width:100%}
+.devices .chk{flex-direction:row;align-items:center;gap:8px;font-size:13px}
+.devices .wide{grid-column:1/-1}
+.hint{grid-column:1/-1;font-size:13px;color:#F6D08A;background:rgba(242,184,75,.1);border:1px solid rgba(242,184,75,.35);border-radius:10px;padding:10px 12px;line-height:1.5}
+.hint code{font:12px var(--mono);color:var(--text);background:rgba(0,0,0,.3);padding:1px 5px;border-radius:4px;user-select:all}
+.paceRow{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.paceRow input[type=number]{width:74px}
+/* what a take measured: pace, pauses held, longest run */
+.ro{grid-column:1/-1;margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+.roSum{font-size:12.5px;color:var(--dim)}.roSum b{color:var(--text);font-weight:600}
+.roT{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.roT>div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px}
+.roT .k{font:700 10px/1.2 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+.roT .v{font:700 24px/1 var(--sans);letter-spacing:-.02em;margin:7px 0 5px}.roT .v small{font:600 12px/1 var(--sans);color:var(--dim);letter-spacing:0;margin-left:5px}
+.roT .s{font-size:12px;line-height:1.35;color:var(--dim)}
+.roM{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.roM span{font-size:12px;line-height:1.3;padding:5px 8px;border-radius:7px;background:var(--bg);border:1px solid var(--line);border-top:2px solid var(--line2)}
+.roM span b{display:block;font-weight:600;color:var(--text)}.roM .held{border-top-color:var(--green)}.roM .short{border-top-color:var(--amber)}.roM .skipped{border-top-color:var(--red)}
+.c-held{color:var(--green)}.c-short{color:var(--amber)}.c-skipped{color:var(--red)}
+.roNote{font-size:11.5px;color:var(--faint);margin-top:7px}
+.help{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;color:var(--dim);font-size:13.5px}
+.help ol{margin:0;padding-left:20px}
+.help li{margin:3px 0}
+.help b{color:var(--text);font-weight:600}
+.side{border-left:1px solid var(--line);padding:18px 20px}
+.side h2{margin:0 0 4px;font-size:19px;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--dim);font-size:13px;margin-bottom:14px}
+.piece{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;background:var(--panel)}
+.piece.cur{border-color:var(--accent);background:rgba(108,182,255,.08)}
+.piece .meta{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.chip{font:600 10.5px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;padding:4px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--dim)}
+.chip.vo{border-color:rgba(242,184,75,.6);color:var(--amber)}
+.tick{margin-left:auto;font:600 12px var(--mono);color:var(--faint)}
+.tick.yes{color:var(--green)}
+.piece p{margin:0;font-size:14.5px;line-height:1.5}
+.piece img{width:112px;height:63px;border-radius:6px;border:1px solid var(--line);display:block}
+.tks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.tks .lbl{font-size:12px;color:var(--faint);margin-right:2px}
+.tk{display:inline-flex;align-items:stretch;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:12.5px;background:var(--bg)}
+.tk button{background:none;border:0;padding:5px 9px;cursor:pointer;color:var(--dim)}
+.tk button:hover{background:var(--panel2);color:var(--text)}
+.tk button+button{border-left:1px solid var(--line)}
+.tk.use{border-color:var(--green)}
+.tk.use .pick{color:var(--green);font-weight:600}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:14px;padding:16px;width:min(900px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog video{width:100%;border-radius:10px;background:#000;display:block}
+.dlgbar{display:flex;align-items:center;margin-bottom:10px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#232936;border:1px solid var(--line2);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
+
+/* ---------- teleprompter window ---------- */
+#prompter{height:100%;background:#000;color:#fff;display:grid;grid-template-rows:auto 1fr auto auto;padding:18px 4vw 12px}
+#prompter.mirror{transform:scaleX(-1)}
+#prompter.flip{transform:scaleY(-1)}
+#prompter.mirror.flip{transform:scale(-1,-1)}
+.pTop{display:flex;align-items:center;gap:14px;font:600 17px/1 var(--sans);color:#9AA3B2;padding-bottom:14px}
+.pKind{padding:7px 12px;border-radius:999px;border:1.5px solid #5B6475;color:#D7DBE2;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+.pKind.vo{border-color:var(--amber);color:var(--amber)}
+.pRec{display:flex;align-items:center;gap:8px;color:#fff;font-family:var(--mono)}
+.pRec i{width:12px;height:12px;border-radius:50%;background:var(--red)}
+.pCount{font:700 22px/1 var(--sans);color:#000;background:var(--amber);padding:8px 14px;border-radius:999px}
+.pPace{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1.5px solid #5B6475;color:#9AA3B2;font:600 14px/1 var(--mono)}
+.pPace i{width:8px;height:8px;border-radius:50%;background:#5B6475}
+.pPace.on{border-color:var(--amber);color:var(--amber)}.pPace.on i{background:var(--amber)}
+.pBox{min-height:0;overflow:hidden;display:flex;justify-content:center}
+.pText{max-width:1500px;width:100%;font-weight:600;line-height:1.26;letter-spacing:-.012em;font-size:64px;align-self:flex-start}
+.pText.wait{color:#7C8594;font-weight:500}
+/* delivery marks: one phrase per row, bold = lean on the word, amber bars = pause (one short, two long) */
+.pText.marks{font-weight:500}.pText.marks .w.st{font-weight:800}
+.ph{padding:.09em .34em;margin:0 -.34em;border-radius:.16em}
+.pz{display:inline-flex;gap:.09em;vertical-align:-.07em;margin-left:.16em}
+.pz i{display:block;width:.17em;height:.66em;border-radius:.05em;background:var(--amber)}
+/* the pacer: said words light up, the word being said has a bar that fills for as long as it lasts, pauses fill while held */
+.pText.pace .w{color:#7F8898}.pText.pace.marks .w.st{color:#C3CAD6}
+.pText.pace .w.said{color:#EDF0F4}
+.pText.pace .w.now{color:#fff;background:linear-gradient(to right,var(--amber) var(--f,0%),rgba(242,184,75,.3) var(--f,0%)) left 100%/100% .075em no-repeat;padding-bottom:.07em}
+.pText.pace .ph.cur{background:#11161F;box-shadow:inset .07em 0 0 var(--amber)}
+.pText.pace .ph.past .w{color:#5A6372}.pText.pace .ph.past .pz i,.pText.pace .pz.done i{background:#5C4A22}
+.pText.pace .pz.now i{background:linear-gradient(to top,#fff var(--f,0%),var(--amber) var(--f,0%))}
+.pBottom{display:flex;align-items:flex-end;gap:20px;padding-top:14px;border-top:1px solid #222834;margin-top:14px}
+.pNext{flex:1;color:#7C8594;font-size:20px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pNext b{color:#AEB6C4;font-weight:600}
+.pThumb{width:240px;height:135px;border-radius:8px;border:1px solid #333B49}
+.pHint{color:#555E6E;font:500 13px/1 var(--sans);padding-top:10px;display:flex;gap:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div id="main" hidden>
+  <header>
+    <div class="brand"><b id="brandTitle" style="font-weight:650"></b><span>recorder</span></div>
+    <div class="spacer"></div>
+    <div id="folderState"></div>
+    <button id="btnFolder" class="btn">Choose project folder</button>
+    <button id="btnPrompter" class="btn">Open teleprompter</button>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <div class="cols">
+    <nav id="beats"></nav>
+    <section class="stage">
+      <div id="videoWrap" class="videoWrap">
+        <video id="preview" class="mirror" autoplay muted playsinline></video>
+        <div id="noCam" class="noCam"><div>Camera and microphone are off.</div><button id="btnCam" class="btn">Turn on camera and mic</button></div>
+        <div id="recBadge" class="recBadge" hidden><i></i><span id="recTime">0:00</span></div>
+        <div id="camInfo" class="camInfo" hidden></div>
+        <div id="count" class="count" hidden></div>
+        <div class="meter"><div id="meterFill"></div></div>
+      </div>
+      <div class="controls">
+        <button id="btnMain" class="btn rec">Record this line<kbd>Space</kbd></button>
+        <button id="btnCancel" class="btn">Discard this take<kbd>Esc</kbd></button>
+      </div>
+      <div id="status" class="status"></div>
+      <div class="devices">
+        <label>Camera<select id="selCam"></select></label>
+        <label>Microphone<select id="selMic"></select></label>
+        <div id="devHint" class="hint" hidden></div>
+        <label>Recording format<select id="selMime"></select></label>
+        <div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-end">
+          <label class="chk"><input type="checkbox" id="chkRaw" checked>Raw mic (no noise suppression or auto gain)</label>
+          <label class="chk"><input type="checkbox" id="chkMirror" checked>Mirror the preview (the recording is not mirrored)</label>
+        </div>
+        <div class="wide paceRow">
+          <label class="chk" style="color:var(--text)"><input type="checkbox" id="chkPace">Pace the teleprompter at</label>
+          <input type="number" id="numWpm" min="100" max="260" step="5" value="170"><span>words a minute</span>
+          <label class="chk" style="color:var(--text)"><input type="checkbox" id="chkMarks">Show delivery marks (phrases, pauses, stress)</label>
+          <span id="paceInfo" class="wide" style="color:var(--faint);flex-basis:100%"></span>
+        </div>
+      </div>
+      <div class="help">
+        <ol>
+          <li><b>Choose project folder.</b> Takes are saved in a <span style="font-family:var(--mono)">takes</span> folder inside it. Choose the same folder again whenever you reopen this page; your earlier takes come back.</li>
+          <li><b>Open teleprompter</b> and drag that window under your camera or onto another screen.</li>
+          <li>Press <b>Space</b> to record the highlighted line. After the countdown, read it, then press <b>Space</b> again: the take is saved and the next line is ready.</li>
+          <li>Flubbed it? Press <b>Esc</b> to throw the take away, or save it and press <b>Up</b> to record the line again.</li>
+          <li>Each line lists its own takes. The newest is used unless you click another one.</li>
+          <li>The teleprompter shows each line phrase by phrase: <b>bold</b> is the word to lean on, one amber bar is a short pause, two bars a long one. With the pacer on, a highlight moves through the words at your pace and waits at each bar.</li>
+          <li>After each take you get its pace, how many of the marked pauses you held, and your longest run without a pause. These are measured from the sound of the take, so treat single pauses as a close guess.</li>
+        </ol>
+      </div>
+    </section>
+    <section class="side">
+      <h2 id="beatTitle"></h2>
+      <div id="beatSub" class="sub"></div>
+      <div id="pieces"></div>
+    </section>
+  </div>
+  <dialog id="player"><div class="dlgbar"><span id="playerName"></span><span class="spacer"></span><button id="playerClose" class="btn small">Close</button></div><video id="playerVideo" controls></video></dialog>
+  <div id="toast" class="toast" hidden></div>
+</div>
+
+<div id="prompter" hidden>
+  <div class="pTop"><span id="pBeat"></span><span id="pKind" class="pKind"></span><span class="spacer"></span><span id="pPace" class="pPace" hidden><i></i><b></b></span><span id="pCount" class="pCount" hidden></span><span id="pRec" class="pRec" hidden><i></i><b id="pTime">0:00</b></span></div>
+  <div id="pBox" class="pBox"><div id="pText" class="pText"></div></div>
+  <div class="pBottom"><div id="pNext" class="pNext"></div><img id="pThumb" class="pThumb" hidden alt=""></div>
+  <div class="pHint"><span>Space: record, then save</span><span>Esc: discard</span><span>Up / Down: lines</span><span>P: pacer</span><span>[ ]: pace</span><span>K: marks</span><span>+ / -: size</span><span>M: mirror</span><span>V: flip</span><span>F: full screen</span></div>
+</div>
+
+<script id="script-data" type="application/json">__SCRIPT_JSON__</script>
+<script id="thumb-data" type="application/json">__THUMBS_JSON__</script>
+<script>
+(() => {
+'use strict';
+/*LIB*/
+const DATA = JSON.parse(document.getElementById('script-data').textContent);
+const THUMBS = JSON.parse(document.getElementById('thumb-data').textContent);
+const BEATS = DATA.beats;
+const LINES = []; BEATS.forEach((b, bi) => b.pieces.forEach((p, pi) => LINES.push({ b, bi, p, pi })));
+const $ = (s) => document.querySelector(s);
+const fmt = (s) => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+const r3 = (x) => Math.round(x * 1000) / 1000;
+const ALL = LINES.map((l) => l.p), TOT = () => LIB.totals(ALL);
+const KEY = 'vcs-' + (DATA.name || 'project') + '-';                 // settings are kept per project
+const PACE0 = { on: true, wpm: DATA.pace.wpm, marks: true, short: DATA.pace.short, long: DATA.pace.long };
+const loadPace = () => { const p = Object.assign({}, PACE0); try { const j = JSON.parse(localStorage.getItem(KEY + 'pace') || '{}'); ['on', 'wpm', 'marks'].forEach((k) => { if (k in j) p[k] = j[k]; }); } catch (e) { /* defaults */ } return p; };
+const kindLabel = (p) => p.kind === 'vo' ? 'Voice over · ' + p.graphic : 'On camera';
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const keyCmd = (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return null;
+  switch (e.key) {
+    case ' ': case 'PageDown': return 'toggle';
+    case 'r': case 'R': return 'record';
+    case 's': case 'S': case 'Enter': return 'save';
+    case 'Escape': return 'cancel';
+    case 'ArrowDown': case 'ArrowRight': return 'next';
+    case 'ArrowUp': case 'ArrowLeft': case 'PageUp': return 'prev';
+    case '[': return 'slower';
+    case ']': return 'faster';
+    case 'k': case 'K': return 'marks';
+    case 'p': case 'P': return 'pace';
+  }
+  return null;
+};
+
+if (location.hash === '#prompter') prompter(); else main();
+
+/* ======================================================================== recorder */
+function main() {
+  $('#main').hidden = false;
+  const S = { li: 0, phase: 'idle', countdown: 0, takes: [], picks: {}, dir: null, takesDir: null, warned: false,
+    stream: null, rec: null, recStarted: null, t0: 0, segStart: 0, goAt: 0, cur: null, chunks: [], blobs: {}, pw: null, clock: null, cd: null, pre: null,
+    pace: loadPace(), last: null };
+  document.title = DATA.title + ' · recorder'; $('#brandTitle').textContent = DATA.title;
+  window.__rec = S; // for debugging from the console
+  const now = () => (performance.now() - S.t0) / 1000;
+  const cur = () => LINES[S.li];
+  const canFS = 'showDirectoryPicker' in window;
+
+  /* ---------- small UI helpers */
+  let toastTimer = 0;
+  const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); };
+  const banner = (msg) => { const b = $('#banner'); b.textContent = msg; b.hidden = !msg; };
+  const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+
+  /* ---------- takes belong to lines; each line uses one of its takes */
+  const covers = (t, pid) => t.segments.some((s) => s.piece === pid);
+  const lineTakes = (pid) => S.takes.filter((t) => t.status !== 'reject' && covers(t, pid)).sort((a, b) => a.created - b.created);
+  function pickOf(pid) {
+    const ts = lineTakes(pid); if (!ts.length) return null;
+    const chosen = S.picks[pid] && ts.find((t) => t.id === S.picks[pid]); if (chosen) return chosen;
+    const kept = ts.filter((t) => t.status === 'keep');          // logs from the first recorder marked takes "keep"
+    return (kept.length ? kept : ts)[(kept.length ? kept : ts).length - 1];
+  }
+  const takeLen = (t, pid) => { const s = t.segments.find((x) => x.piece === pid); return s ? s.end - s.start : 0; };
+
+  /* ---------- project folder */
+  async function writeFile(dir, name, data) { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(data); await w.close(); }
+  async function setDir(h) {
+    S.dir = h; S.takesDir = await h.getDirectoryHandle('takes', { create: true });
+    try {
+      const j = JSON.parse(await (await (await S.takesDir.getFileHandle('takes.json')).getFile()).text());
+      if (Array.isArray(j.takes)) S.takes = j.takes;
+      if (j.picks && typeof j.picks === 'object') S.picks = j.picks;
+    } catch (e) { /* no log yet */ }
+    await writeFile(S.takesDir, 'script.json', JSON.stringify(DATA, null, 1));
+    render(); sync();
+  }
+  async function chooseFolder() {
+    if (S.phase !== 'idle') return;
+    if (!canFS) { toast('This browser cannot save to a folder. Takes will download instead.'); return; }
+    try {
+      const h = await window.showDirectoryPicker({ id: (DATA.name || 'studio').replace(/[^a-z0-9_-]/gi, '').slice(0, 30) || 'studio', mode: 'readwrite', startIn: 'videos' });
+      await setDir(h); banner('');
+      toast(S.takes.length ? 'Folder connected. Found ' + S.takes.length + (S.takes.length === 1 ? ' earlier take.' : ' earlier takes.') : 'Takes will be saved in "' + h.name + '/takes".');
+    } catch (e) { if (e.name !== 'AbortError') banner('Could not open that folder: ' + e.message); }
+  }
+  async function saveLog() {
+    const picks = {}; LINES.forEach(({ p }) => { const t = pickOf(p.id); if (t) picks[p.id] = t.id; });
+    const text = JSON.stringify({ app: 'video-creator-studio-recorder', version: 3, project: DATA.name, script_rev: DATA.rev, saved: new Date().toISOString(), picks, takes: S.takes }, null, 1);
+    if (S.takesDir) await writeFile(S.takesDir, 'takes.json', text);
+    else { try { localStorage.setItem(KEY + 'takes', text); } catch (e) { /* ignore */ } }
+  }
+
+  /* ---------- camera and microphone */
+  let ac = null, raf = 0;
+  function meter(stream) {
+    try {
+      ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
+      const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize), fill = $('#meterFill'); cancelAnimationFrame(raf);
+      const loop = () => { an.getFloatTimeDomainData(buf); let pk = 0; for (let i = 0; i < buf.length; i++) { const a = Math.abs(buf[i]); if (a > pk) pk = a; }
+        const db = 20 * Math.log10(pk || 1e-6); fill.style.width = Math.max(0, Math.min(1, (db + 60) / 60)) * 100 + '%'; fill.classList.toggle('hot', db > -3); raf = requestAnimationFrame(loop); };
+      loop();
+    } catch (e) { /* meter is optional */ }
+  }
+  async function startStream() {
+    if (S.phase !== 'idle') return;
+    if (!navigator.mediaDevices || !window.MediaRecorder) { banner('This browser cannot record here. Open this file in Google Chrome.'); return; }
+    const cam = $('#selCam').value, mic = $('#selMic').value, raw = $('#chkRaw').checked;
+    const video = { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }; if (cam) video.deviceId = { exact: cam };
+    const audio = { echoCancellation: !raw, noiseSuppression: !raw, autoGainControl: !raw }; if (mic) audio.deviceId = { exact: mic };
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video, audio });
+      if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
+      S.stream = stream; $('#preview').srcObject = stream; $('#noCam').hidden = true;
+      const st = stream.getVideoTracks()[0].getSettings(); const ci = $('#camInfo'); ci.textContent = st.width + '×' + st.height + ' · ' + Math.round(st.frameRate || 0) + ' fps'; ci.hidden = false;
+      meter(stream); await listDevices(); banner(''); render(); sync();
+    } catch (e) {
+      banner(e.name === 'NotAllowedError' ? 'Camera or microphone access was blocked. Allow it in the address bar, then press "Turn on camera and mic".' : 'Could not start the camera or mic: ' + e.message);
+    }
+  }
+  async function listDevices() {
+    if (!S.stream) return;
+    const camId = (S.stream.getVideoTracks()[0].getSettings() || {}).deviceId, micTrack = S.stream.getAudioTracks()[0], micId = (micTrack.getSettings() || {}).deviceId;
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const fill = (sel, kind, cur, live, name) => {
+      sel.innerHTML = ''; const list = devs.filter((d) => d.kind === kind);
+      list.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || (list.length === 1 && live ? live : name + ' ' + (i + 1)); if (d.deviceId === cur) o.selected = true; sel.appendChild(o); });
+      return list;
+    };
+    fill($('#selCam'), 'videoinput', camId, S.stream.getVideoTracks()[0].label, 'Camera');
+    const mics = fill($('#selMic'), 'audioinput', micId, micTrack.label, 'Microphone');
+    // Chrome gives a page opened as a local file only one unnamed entry per kind, whatever is plugged in
+    const limited = mics.length <= 1 || mics.some((d) => !d.label), hint = $('#devHint');
+    hint.hidden = !(limited && location.protocol === 'file:');
+    if (!hint.hidden) {
+      const file = decodeURIComponent(location.pathname.split('/').pop());
+      hint.innerHTML = '<b>Recording with: ' + esc(micTrack.label || 'the default microphone') + '.</b> Chrome shows only one microphone and one camera to a page opened as a file. ' +
+        'To get the full list, open Terminal in this file\'s folder, run <code>python3 -m http.server 8765</code> and open <code>http://localhost:8765/' + esc(file) + '</code>. ' +
+        'Or pick the microphone Chrome uses at <code>chrome://settings/content/microphone</code> and reload.';
+    }
+  }
+  function listMimes() {
+    const prefs = [['video/webm;codecs=vp9,opus', 'WebM · VP9 (default)'], ['video/webm;codecs=h264,opus', 'WebM · H.264 (lighter on the CPU)'], ['video/webm;codecs=vp8,opus', 'WebM · VP8'], ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'MP4 · H.264']];
+    const sel = $('#selMime'); sel.innerHTML = '';
+    if (!window.MediaRecorder) return;
+    prefs.filter((p) => MediaRecorder.isTypeSupported(p[0])).forEach((p) => { const o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; sel.appendChild(o); });
+    if (!sel.options.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'Browser default'; sel.appendChild(o); }
+  }
+
+  /* ---------- recording: one take is one line */
+  function startTake() {
+    if (S.phase !== 'idle') return;
+    if (!S.stream) { toast('Turn on the camera and mic first.'); return; }
+    if (canFS && !S.dir && !S.warned) { S.warned = true; banner('No project folder is connected, so takes would go to your Downloads folder. Choose the project folder first, or press Space again to record anyway.'); return; }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    banner('');
+    const { p, b } = cur(); let n = S.takes.filter((t) => covers(t, p.id)).length + 1;
+    while (S.takes.some((t) => t.id === p.id + '-t' + n)) n++;
+    const mime = $('#selMime').value, ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+    S.cur = { id: p.id + '-t' + n, line: p.id, beat: b.n, file: p.id + '-t' + n + '.' + ext, mime, created: Date.now(), segments: [], status: '' };
+    S.chunks = []; S.rec = null; S.recStarted = null;
+    S.phase = 'countdown'; S.countdown = 3; render(); sync();
+    clearInterval(S.cd);
+    S.cd = setInterval(() => {
+      if (S.phase !== 'countdown') { clearInterval(S.cd); return; }
+      S.countdown--;
+      if (S.countdown === 1) S.pre = setTimeout(beginRec, 500);      // the camera rolls half a second before "go", not for the whole countdown
+      if (S.countdown <= 0) { clearInterval(S.cd); go(); return; }
+      render(); sync();
+    }, 1000);
+  }
+  function abort(msg) { clearInterval(S.cd); clearTimeout(S.pre); clearInterval(S.clock); S.phase = 'idle'; S.cur = null; S.rec = null; if (msg) banner(msg); render(); sync(); }
+  function beginRec() {
+    if (S.phase !== 'countdown' || S.rec) return;
+    const mime = S.cur.mime; let rec;
+    try { rec = new MediaRecorder(S.stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6, audioBitsPerSecond: 192e3 } : {}); }
+    catch (e) { abort('Could not start recording in that format: ' + e.message); return; }
+    S.rec = rec;
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) S.chunks.push(e.data); };
+    rec.onstop = onStop;
+    rec.onerror = (e) => banner('Recorder error: ' + ((e.error && e.error.message) || e.type));
+    S.recStarted = new Promise((res) => { rec.onstart = () => { S.t0 = performance.now(); res(); }; });
+    try { rec.start(1000); } catch (e) { abort('Could not start recording: ' + e.message); }
+  }
+  async function go() {
+    if (!S.rec) beginRec();
+    if (!S.rec) return;
+    await S.recStarted;
+    if (S.phase !== 'countdown') return;
+    S.phase = 'recording'; S.segStart = now(); S.goAt = Date.now();
+    clearInterval(S.clock); S.clock = setInterval(() => { $('#recTime').textContent = fmt(now() - S.segStart); }, 250);
+    render(); sync();
+  }
+  function stopTake(save) {
+    if (S.phase === 'countdown') {
+      clearInterval(S.cd); clearTimeout(S.pre);
+      if (S.rec) { S.phase = 'finishing'; render(); sync(); try { S.rec.stop(); } catch (e) { onStop(); } } else abort('');
+      return;
+    }
+    if (S.phase !== 'recording') return;
+    if (save) { if (now() - S.segStart < 0.6) return; S.cur.segments.push({ piece: S.cur.line, start: r3(S.segStart), end: r3(now()) }); }
+    S.phase = 'finishing'; render(); sync();
+    setTimeout(() => { try { S.rec.stop(); } catch (e) { onStop(); } }, save ? 450 : 0);
+  }
+  async function onStop() {
+    clearInterval(S.clock);
+    const take = S.cur; if (!take) return; S.cur = null; S.rec = null;
+    take.length = r3(now());
+    const blob = new Blob(S.chunks, { type: (take.mime || 'video/webm').split(';')[0] }); S.chunks = [];
+    if (!take.segments.length) { S.phase = 'idle'; toast('Take discarded.'); render(); sync(); return; }
+    take.bytes = blob.size;
+    const side = JSON.stringify(take, null, 1);
+    S.takes.push(take); S.picks[take.line] = take.id;
+    try {
+      if (S.takesDir) { await writeFile(S.takesDir, take.file, blob); await writeFile(S.takesDir, take.id + '.json', side); }
+      else { S.blobs[take.id] = blob; download(blob, take.file); download(new Blob([side], { type: 'application/json' }), take.id + '.json'); }
+      await saveLog();
+      toast('Saved take ' + lineTakes(take.line).length + ' of this line (' + fmt(take.segments[0].end - take.segments[0].start) + ').');
+    } catch (e) {
+      S.blobs[take.id] = blob; download(blob, take.file); download(new Blob([side], { type: 'application/json' }), take.id + '.json');
+      banner('Could not write to the project folder (' + e.message + '). The take was downloaded instead: move both files into the takes folder.');
+    }
+    S.phase = 'idle'; if (S.li < LINES.length - 1) S.li++;          // straight on to the next line
+    render(); sync();
+    measure(take, blob);
+  }
+  /* ---------- what the take measured: pace, pauses held, longest run (from its sound; see LIB.analyze) */
+  async function measure(take, blob) {
+    const line = LINES.find((l) => l.p.id === take.line); if (!line || line.p.free) return;
+    try {
+      ac = ac || new AudioContext();
+      const buf = await ac.decodeAudioData(await blob.arrayBuffer());
+      let x = buf.getChannelData(0);
+      if (buf.numberOfChannels > 1) { const y = buf.getChannelData(1), m = new Float32Array(x.length); for (let i = 0; i < m.length; i++) m[i] = (x[i] + y[i]) / 2; x = m; }
+      const st = LIB.analyze(x, buf.sampleRate, take.segments[0], line.p.phr, S.pace, LIB.sylDur(TOT(), S.pace));
+      if (!st) return;
+      take.stats = st; S.last = { line: take.line, text: summary(st) };
+      if (S.takesDir) writeFile(S.takesDir, take.id + '.json', JSON.stringify(take, null, 1)).catch(() => {});
+      await saveLog(); render(); sync();
+    } catch (e) { /* the readout is optional: a take that cannot be decoded here is still saved */ }
+  }
+  const summary = (st) => st.wpm + ' wpm (pacer ' + st.target + ')' + (st.n ? ' · held ' + st.held + ' of ' + st.n + ' pauses' : '') + ' · longest run ' + st.run.words + ' words';
+  function readout(p, t, full) {
+    const st = t.stats; if (!st) return '';
+    if (!full) return '<div class="ro roSum"><b>' + st.wpm + ' wpm</b> (pacer ' + st.target + ')' + (st.n ? ' · held <b>' + st.held + ' of ' + st.n + '</b> pauses' : '') + ' · longest run <b>' + st.run.words + '</b> words</div>';
+    const words = p.text.split(/\s+/), off = (st.wpm - st.target) / st.target, cls = Math.abs(off) <= 0.08 ? 'c-held' : Math.abs(off) <= 0.2 ? 'c-short' : 'c-skipped';
+    const runTxt = words.slice(st.run.from, st.run.to + 1).join(' '), lab = { held: 'held', short: 'cut short', skipped: 'skipped' };
+    return '<div class="ro"><div class="roT">' +
+      '<div><div class="k">Pace</div><div class="v ' + cls + '">' + st.wpm + '<small>wpm</small></div><div class="s">Pacer: ' + st.target + ' wpm. You took ' + st.dur.toFixed(1) + ' s, the pacer ' + st.pacer.toFixed(1) + ' s.</div></div>' +
+      '<div><div class="k">Pauses held</div><div class="v">' + (st.n ? st.held + '<small>of ' + st.n + '</small>' : '<small>none marked</small>') + '</div><div class="s">' + (st.n ? '<span class="c-short">' + st.short + ' cut short</span> · <span class="c-skipped">' + st.skipped + ' skipped</span>' : '') + (st.extra ? ' · ' + st.extra + ' unmarked' : '') + '</div></div>' +
+      '<div><div class="k">Longest run without a pause</div><div class="v">' + st.run.words + '<small>words</small></div><div class="s">' + esc(runTxt.length > 70 ? runTxt.slice(0, 68) + '…' : runTxt) + '</div></div></div>' +
+      (st.n ? '<div class="roM">' + st.marks.map((m) => '<span class="' + m.status + '"><b>' + esc(words[m.after]) + ' ' + (m.kind === 2 ? '▮▮' : '▮') + '</b>' + (m.len ? m.len.toFixed(2) + ' s' : 'none') + ' of ' + m.want + ' · <i class="c-' + m.status + '" style="font-style:normal">' + lab[m.status] + '</i></span>').join('') + '</div>' : '') +
+      '<div class="roNote">Measured from the sound of take ' + esc(t.id) + '. Which pause belongs to which mark is a close guess.</div></div>';
+  }
+
+  /* ---------- navigation */
+  function move(d) { if (S.phase !== 'idle') return; S.li = Math.max(0, Math.min(LINES.length - 1, S.li + d)); render(); sync(); }
+  function goBeat(bi) { if (S.phase !== 'idle') return; S.li = LINES.findIndex((l) => l.bi === bi); render(); sync(); }
+  function setPace(patch) { Object.assign(S.pace, patch); S.pace.wpm = Math.max(100, Math.min(260, Math.round(+S.pace.wpm || PACE0.wpm)));
+    try { localStorage.setItem(KEY + 'pace', JSON.stringify({ on: S.pace.on, wpm: S.pace.wpm, marks: S.pace.marks })); } catch (e) { /* ignore */ } drawPace(); sync(); }
+  function command(c) {
+    if (c === 'toggle') { if (S.phase === 'idle') startTake(); else if (S.phase === 'recording') stopTake(true); }
+    else if (c === 'record') startTake(); else if (c === 'save') stopTake(true); else if (c === 'cancel') stopTake(false);
+    else if (c === 'next') move(1); else if (c === 'prev') move(-1); else if (c === 'pace') setPace({ on: !S.pace.on });
+    else if (c === 'slower') setPace({ wpm: S.pace.wpm - 5 }); else if (c === 'faster') setPace({ wpm: S.pace.wpm + 5 }); else if (c === 'marks') setPace({ marks: !S.pace.marks });
+  }
+
+  /* ---------- takes: play, use, remove */
+  async function play(t) {
+    let blob = S.blobs[t.id];
+    try { if (!blob && S.takesDir) blob = await (await S.takesDir.getFileHandle(t.file)).getFile(); } catch (e) { /* fall through */ }
+    if (!blob) { toast('That file is not available in this session. Open it from your folder.'); return; }
+    const v = $('#playerVideo'); v.src = URL.createObjectURL(blob); $('#playerName').textContent = t.file; $('#player').showModal(); v.play().catch(() => {});
+  }
+  function use(pid, t) { S.picks[pid] = t.id; saveLog().catch(() => {}); render(); sync(); }
+  function remove(pid, t) { t.status = 'reject'; if (S.picks[pid] === t.id) delete S.picks[pid]; saveLog().catch(() => {}); render(); sync(); toast('Take removed from the list. The file stays in the folder.'); }
+
+  /* ---------- drawing */
+  function drawPace() {
+    $('#chkPace').checked = S.pace.on; $('#numWpm').value = S.pace.wpm; $('#chkMarks').checked = S.pace.marks;
+    const tot = TOT(), d = LIB.sylDur(tot, S.pace), sch = LIB.schedule(cur().p.phr, d, S.pace);
+    const whole = ALL.reduce((s, p) => s + LIB.schedule(p.phr, d, S.pace).dur, 0) + 0.45 * (ALL.length - 1);      // the cut leaves about 0.45 s between lines
+    $('#paceInfo').textContent = 'This line: ' + sch.dur.toFixed(1) + ' s at ' + Math.round(sch.wpm) + ' wpm. Whole script: about ' + fmt(whole) + ', which is ' + Math.round(tot.words / whole * 60) + ' wpm in the finished video. ' + (1 / d).toFixed(1) + ' syllables a second.';
+  }
+  function render() {
+    const { b, bi } = cur(), busy = S.phase !== 'idle'; drawPace();
+    const nav = $('#beats'); nav.innerHTML = '<div class="navhead">Beats</div>';
+    let linesDone = 0;
+    BEATS.forEach((bt, i) => {
+      const got = bt.pieces.filter((p) => pickOf(p.id)).length, all = bt.pieces.length; linesDone += got;
+      const d = document.createElement('div'); d.className = 'beat' + (i === bi ? ' cur' : '');
+      d.innerHTML = '<span class="n">' + bt.n + '</span><span class="t">' + esc(bt.title) + '</span><span class="s ' + (got === all ? 'done' : got ? 'part' : '') + '">' + (got === all ? 'ok' : got + '/' + all) + '</span>';
+      d.onclick = () => goBeat(i); nav.appendChild(d);
+    });
+    $('#folderState').innerHTML = S.dir ? 'Saving to <b>' + esc(S.dir.name) + '/takes</b> · ' + linesDone + ' of ' + LINES.length + ' lines recorded'
+      : (canFS ? 'No folder connected: takes will download' : 'Takes will download');
+    const bf = $('#btnFolder'); bf.textContent = S.dir ? 'Change folder' : 'Choose project folder'; bf.disabled = busy || !canFS; bf.classList.toggle('ok', !S.dir && canFS);
+    $('#beatTitle').textContent = 'Beat ' + b.n + ': ' + b.title;
+    $('#beatSub').textContent = b.pieces.filter((p) => pickOf(p.id)).length + ' of ' + b.pieces.length + ' lines recorded · ' + b.time;
+    const box = $('#pieces'); box.innerHTML = '';
+    b.pieces.forEach((p) => {
+      const idx = LINES.findIndex((l) => l.p === p), ts = lineTakes(p.id), using = pickOf(p.id);
+      const d = document.createElement('div'); d.className = 'piece' + (idx === S.li ? ' cur' : '');
+      d.innerHTML = '<div class="meta"><span class="chip ' + (p.kind === 'vo' ? 'vo' : '') + '">' + esc(kindLabel(p)) + '</span>' + (p.note ? '<span style="color:var(--faint);font-size:12px">' + esc(p.note) + '</span>' : '') +
+        '<span class="tick ' + (using ? 'yes' : '') + '">' + (using ? 'using take ' + (ts.indexOf(using) + 1) : 'not recorded') + '</span></div><p>' + esc(p.text) + '</p>' + (p.frame && THUMBS[p.frame] ? '<img alt="" src="' + THUMBS[p.frame] + '">' : '');
+      d.onclick = () => { if (S.phase === 'idle') { S.li = idx; render(); sync(); } };
+      if (ts.length) {
+        const row = document.createElement('div'); row.className = 'tks'; row.innerHTML = '<span class="lbl">Takes:</span>';
+        ts.forEach((t, k) => {
+          const c = document.createElement('span'); c.className = 'tk' + (t === using ? ' use' : '');
+          const mk = (label, title, fn, cls) => { const x = document.createElement('button'); x.textContent = label; x.title = title; if (cls) x.className = cls; x.onclick = (e) => { e.stopPropagation(); fn(); }; c.appendChild(x); };
+          mk((t === using ? 'Using ' : 'Use ') + 'take ' + (k + 1) + ' · ' + fmt(takeLen(t, p.id)), 'Use this take for the line', () => use(p.id, t), 'pick');
+          mk('Play', 'Play this take', () => play(t)); mk('Remove', 'Take it off the list (the file stays)', () => remove(p.id, t));
+          row.appendChild(c);
+        });
+        d.appendChild(row);
+        if (using && using.stats) d.insertAdjacentHTML('beforeend', readout(p, using, idx === S.li));
+      }
+      box.appendChild(d);
+    });
+    const curEl = box.querySelector('.piece.cur'); if (curEl) curEl.scrollIntoView({ block: 'nearest' });
+    const mb = $('#btnMain'), rec = S.phase === 'recording';
+    mb.firstChild.textContent = rec ? 'Save take, next line' : S.phase === 'countdown' ? 'Get ready' : S.phase === 'finishing' ? 'Saving' : 'Record this line';
+    mb.className = 'btn ' + (rec ? 'save' : 'rec'); mb.disabled = !S.stream || S.phase === 'countdown' || S.phase === 'finishing';
+    $('#btnCancel').disabled = !(rec || S.phase === 'countdown');
+    ['selCam', 'selMic', 'selMime', 'chkRaw'].forEach((id) => { $('#' + id).disabled = busy; });
+    $('#videoWrap').classList.toggle('live', rec || S.phase === 'countdown');
+    $('#recBadge').hidden = !rec; if (!rec) $('#recTime').textContent = '0:00';
+    const c = $('#count'); c.hidden = S.phase !== 'countdown'; c.textContent = S.countdown;
+    const { p, pi } = cur();
+    $('#status').textContent = S.phase === 'countdown' ? 'Start reading when the countdown ends.'
+      : rec ? 'Recording line ' + (pi + 1) + ' of ' + b.pieces.length + '. Space saves it and moves on; Esc throws it away.'
+      : S.phase === 'finishing' ? 'Saving the take...'
+      : !S.stream ? '' : 'Ready: line ' + (pi + 1) + ' of ' + b.pieces.length + (pickOf(p.id) ? ' (already recorded; Space records another take).' : '. Space starts the countdown.');
+  }
+
+  /* ---------- teleprompter window */
+  function sync() {
+    if (!S.pw || S.pw.closed) return;
+    const { p } = cur();
+    S.pw.postMessage({ src: 'cm-rec', type: 'state', li: S.li, phase: S.phase, countdown: S.countdown, goAt: S.goAt, ready: !!S.stream, taken: lineTakes(p.id).length, pace: S.pace, d: LIB.sylDur(TOT(), S.pace), lastTake: S.last }, '*');
+  }
+  function openPrompter() {
+    if (S.pw && !S.pw.closed) { S.pw.focus(); return; }
+    S.pw = window.open(location.href.split('#')[0] + '#prompter', 'cm-prompter', 'width=1200,height=820');
+    if (!S.pw) banner('The teleprompter window was blocked. Allow pop-ups for this page, then press "Open teleprompter" again.');
+  }
+  window.addEventListener('message', (e) => {
+    const d = e.data; if (!d || d.src !== 'cm-prompter') return;
+    if (d.type === 'hello') { S.pw = e.source; sync(); } else if (d.type === 'cmd') command(d.cmd);
+  });
+
+  /* ---------- wiring */
+  document.addEventListener('keydown', (e) => {
+    if ($('#player').open) return;
+    const c = keyCmd(e); if (!c) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (S.phase === 'idle' && (tag === 'select' || tag === 'input')) return;
+    e.preventDefault(); if (e.repeat && c !== 'slower' && c !== 'faster') return; command(c);
+  }, true);
+  document.addEventListener('keyup', (e) => { const tag = (e.target.tagName || '').toLowerCase(); if (e.key === ' ' && !$('#player').open && tag !== 'input' && tag !== 'select') e.preventDefault(); }, true);
+  $('#btnFolder').onclick = chooseFolder; $('#btnPrompter').onclick = openPrompter; $('#btnCam').onclick = startStream;
+  $('#btnMain').onclick = () => command('toggle'); $('#btnCancel').onclick = () => command('cancel');
+  $('#selCam').onchange = startStream; $('#selMic').onchange = startStream; $('#chkRaw').onchange = startStream;
+  // a control that keeps the focus would swallow the next Space, so it is given up after every change
+  $('#selCam').addEventListener('change', (e) => e.target.blur()); $('#selMic').addEventListener('change', (e) => e.target.blur()); $('#selMime').addEventListener('change', (e) => e.target.blur()); $('#chkRaw').addEventListener('change', (e) => e.target.blur());
+  $('#chkMirror').onchange = (e) => { $('#preview').classList.toggle('mirror', e.target.checked); e.target.blur(); };
+  $('#chkPace').onchange = (e) => { setPace({ on: e.target.checked }); e.target.blur(); };
+  $('#numWpm').onchange = (e) => { setPace({ wpm: +e.target.value }); e.target.blur(); };
+  $('#chkMarks').onchange = (e) => { setPace({ marks: e.target.checked }); e.target.blur(); };
+  $('#playerClose').onclick = () => $('#player').close();
+  $('#player').addEventListener('close', () => { const v = $('#playerVideo'); v.pause(); v.removeAttribute('src'); v.load(); });
+  window.addEventListener('beforeunload', (e) => { if (S.phase !== 'idle') { e.preventDefault(); e.returnValue = ''; } });
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { if (S.phase === 'idle') listDevices().catch(() => {}); });
+
+  listMimes(); drawPace();
+  if (!navigator.mediaDevices || !window.MediaRecorder) banner('This browser cannot record here. Open this file in Google Chrome.');
+  else if (!canFS) banner('This browser cannot save straight into a folder, so each take will download instead. Chrome saves into the folder you choose.');
+  (async () => {
+    if (!canFS) { try { const j = JSON.parse(localStorage.getItem(KEY + 'takes') || 'null'); if (j && Array.isArray(j.takes)) { S.takes = j.takes; S.picks = j.picks || {}; } } catch (e) { /* ignore */ } }
+    render();
+    try { const p = await navigator.permissions.query({ name: 'camera' }); if (p.state === 'granted') startStream(); } catch (e) { /* ask on click instead */ }
+  })();
+  render();
+}
+
+/* ======================================================================== teleprompter */
+function prompter() {
+  const root = $('#prompter'); root.hidden = false; document.title = 'Teleprompter · ' + DATA.title;
+  const P = { li: 0, phase: 'idle', countdown: 0, goAt: 0, ready: false, taken: 0, pace: loadPace(), d: 0.23, lastTake: null, cap: 76, last: 0, linked: false, shown: -1, shownKey: '', shownAt: 0, words: [], pz: [], phs: [], sch: null };
+  const LEAD = 350;                        // ms after "go" before the pacer moves: nobody starts on the dot
+  try { const j = JSON.parse(localStorage.getItem(KEY + 'prompter') || '{}'); if (j.cap) P.cap = j.cap; root.classList.toggle('mirror', !!j.mirror); root.classList.toggle('flip', !!j.flip); } catch (e) { /* defaults */ }
+  const save = () => { try { localStorage.setItem(KEY + 'prompter', JSON.stringify({ cap: P.cap, mirror: root.classList.contains('mirror'), flip: root.classList.contains('flip') })); } catch (e) { /* ignore */ } };
+  const send = (type, extra) => { if (window.opener && !window.opener.closed) window.opener.postMessage(Object.assign({ src: 'cm-prompter', type }, extra || {}), '*'); };
+
+  function fit() {
+    const box = $('#pBox'), t = $('#pText'); let lo = 22, hi = P.cap;
+    t.style.fontSize = hi + 'px'; if (t.scrollHeight <= box.clientHeight) return;
+    for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; t.style.fontSize = mid + 'px'; if (t.scrollHeight <= box.clientHeight) lo = mid; else hi = mid; }
+    t.style.fontSize = Math.floor(lo) + 'px';
+  }
+  function draw() {
+    const { b, p, pi } = LINES[P.li], nx = LINES[P.li + 1];
+    $('#pBeat').textContent = 'Beat ' + b.n + ' of ' + BEATS.length + ' · ' + b.title + ' · line ' + (pi + 1) + ' of ' + b.pieces.length;
+    const k = $('#pKind'); k.textContent = p.kind === 'vo' ? 'Voice over · ' + p.graphic + ' on screen' : 'On camera'; k.classList.toggle('vo', p.kind === 'vo');
+    const t = $('#pText');
+    if (!P.linked) { t.textContent = 'Open this window from the recorder with "Open teleprompter".'; t.classList.add('wait'); P.words = []; P.shown = -1; }
+    else {
+      const key = P.li + '|' + P.pace.marks + '|' + P.pace.wpm + '|' + P.d.toFixed(4);
+      if (P.shown !== P.li || P.shownKey !== key) {
+        const word = (w) => '<span class="w' + (w[2] ? ' st' : '') + '">' + esc(w[0]) + '</span>', last = p.phr.length - 1;
+        t.classList.remove('wait'); t.classList.toggle('marks', !!P.pace.marks);
+        t.innerHTML = P.pace.marks
+          ? p.phr.map((ph, i) => '<div class="ph">' + ph.w.map(word).join(' ') + (ph.p && i < last ? '<span class="pz"><i></i>' + (ph.p === 2 ? '<i></i>' : '') + '</span>' : '') + '</div>').join('')
+          : p.phr.map((ph) => ph.w.map(word).join(' ')).join(' ');
+        P.words = [...t.querySelectorAll('.w')]; P.pz = [...t.querySelectorAll('.pz')]; P.phs = [...t.querySelectorAll('.ph')];
+        P.sch = LIB.schedule(p.phr, P.d, P.pace);
+        if (P.shown !== P.li) P.shownAt = Date.now();
+        P.shown = P.li; P.shownKey = key;
+      }
+    }
+    $('#pRec').hidden = P.phase !== 'recording';
+    const c = $('#pCount'); c.hidden = P.phase !== 'countdown'; c.textContent = 'Start in ' + P.countdown;
+    const lead = P.phase === 'recording' ? '<b>Space saves this take.</b> ' : P.phase === 'countdown' ? '' : P.phase === 'finishing' ? '<b>Saving...</b> '
+      : !P.ready ? '<b>Turn on the camera in the recorder window.</b> ' : '<b>Space records this line' + (P.taken ? ' again (' + P.taken + (P.taken === 1 ? ' take' : ' takes') + ' so far)' : '') + '.</b> ';
+    const lt = P.lastTake && P.phase === 'idle' ? '<span style="color:#C9A552">Last take: ' + esc(P.lastTake.text) + '.</span> ' : '';
+    $('#pNext').innerHTML = lead + lt + (nx ? 'Next · ' + esc(kindLabel(nx.p)) + ': ' + esc(nx.p.text) : 'This is the last line.');
+    const th = $('#pThumb'); if (p.kind === 'vo' && p.frame && THUMBS[p.frame]) { th.src = THUMBS[p.frame]; th.hidden = false; } else th.hidden = true;
+    fit();
+  }
+  // clock and pacing: the highlight moves through the words at the pacer's speed and waits at each marked pause
+  function tick() {
+    const live = P.phase === 'recording';
+    if (live) $('#pTime').textContent = fmt((Date.now() - P.goAt) / 1000);
+    const on = P.pace.on && P.linked && P.words.length > 0 && !!P.sch, t = $('#pText'), chip = $('#pPace');
+    chip.hidden = !P.linked; chip.classList.toggle('on', !!P.pace.on); chip.lastChild.textContent = P.pace.on ? P.pace.wpm + ' wpm' : 'pacer off';
+    t.classList.toggle('pace', on);
+    if (on) {
+      const start = live ? P.goAt + LEAD : P.phase === 'idle' ? P.shownAt + 1200 : Infinity;      // while idle the line runs once as a rehearsal
+      const now = (Date.now() - start) / 1000, W = P.sch.words, Z = P.sch.pauses; let at = -1;
+      for (let i = 0; i < W.length; i++) {
+        const w = W[i], el = P.words[i], cur = now >= w.t0 && now < w.t1;
+        el.classList.toggle('said', now >= w.t1); el.classList.toggle('now', cur);
+        if (cur) { el.style.setProperty('--f', Math.round((now - w.t0) / (w.t1 - w.t0) * 100) + '%'); at = w.ph; }
+      }
+      for (let k = 0; k < P.pz.length; k++) {
+        const z = Z[k], el = P.pz[k], cur = now >= z.t0 && now < z.t1;
+        el.classList.toggle('now', cur); el.classList.toggle('done', now >= z.t1);
+        if (cur) { el.style.setProperty('--f', Math.round((now - z.t0) / Math.max(0.01, z.t1 - z.t0) * 100) + '%'); at = z.ph; }
+      }
+      const over = now >= P.sch.dur;
+      P.phs.forEach((el, i) => { el.classList.toggle('cur', i === at); el.classList.toggle('past', over || (at >= 0 && i < at)); });
+    } else if (P.words.length && (P.words[0].classList.contains('said') || P.words[0].classList.contains('now') || t.querySelector('.cur,.past,.now,.said'))) {
+      P.words.forEach((w) => { w.classList.remove('said', 'now'); }); P.pz.forEach((z) => { z.classList.remove('now', 'done'); }); P.phs.forEach((el) => { el.classList.remove('cur', 'past'); });
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener('message', (e) => { const d = e.data; if (!d || d.src !== 'cm-rec') return; Object.assign(P, d); P.linked = true; P.last = Date.now(); draw(); });
+  window.addEventListener('resize', fit);
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === 'm' || k === 'M') { root.classList.toggle('mirror'); save(); return; }
+    if (k === 'v' || k === 'V') { root.classList.toggle('flip'); save(); return; }
+    if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); return; }
+    if (k === '+' || k === '=') { P.cap = Math.min(200, P.cap + 6); save(); fit(); return; }
+    if (k === '-' || k === '_') { P.cap = Math.max(28, P.cap - 6); save(); fit(); return; }
+    const c = keyCmd(e); if (!c) return; e.preventDefault(); if (e.repeat && c !== 'slower' && c !== 'faster') return; send('cmd', { cmd: c });
+  }, true);
+  send('hello'); setInterval(() => { if (Date.now() - P.last > 2500) send('hello'); }, 1500);
+  draw(); requestAnimationFrame(tick);
+}
+})();
+</script>
+</body>
+</html>

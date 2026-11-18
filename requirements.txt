@@ -1,0 +1,14 @@
+# Project commands (new, add, list, use, info, marks, recorder) need nothing beyond Python 3.8+.
+# Thumbnails in the recorder
+Pillow
+# Edit: analyze, align, plan
+numpy
+pocketsphinx
+# Sound and colour: sound, looks
+scipy
+nara_wpe
+pedalboard
+# Background experiments (background/)
+onnxruntime
+opencv-python-headless
+playwright
