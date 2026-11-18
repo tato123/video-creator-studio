@@ -40,7 +40,7 @@ export function Project() {
             {id === 'script' && d.problems.length > 0 && <i className="dot bad" />}
             {id === 'delivery' && d.drafted.length > 0 && <i className="dot warn" />}
             {id === 'record' && <small>{recorded}/{d.totals.lines}</small>}
-            {id === 'results' && d.outputs.length > 0 && <small>{d.outputs.filter((o) => o.video).length}</small>}
+            {id === 'results' && d.outputs.some((o) => o.video) && <small>{d.outputs.filter((o) => o.video).length}</small>}
           </button>
         ))}
       </nav>

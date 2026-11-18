@@ -3,7 +3,7 @@ import { api, ago, clock, Job, size } from './api';
 import type { TabProps } from './Project';
 
 /** Follows one running tool: polls its log until it ends, then tells the page to look at the project again. */
-function useJob(project: string, known: string | null, onEnd: () => void) {
+export function useJob(project: string, known: string | null, onEnd: () => void) {
   const [job, setJob] = useState<Job | null>(null);
   const [error, setError] = useState('');
   const seen = useRef(0);
@@ -28,7 +28,7 @@ function useJob(project: string, known: string | null, onEnd: () => void) {
   return { job, error, run, busy: job?.state === 'running', stop: () => job && api.stop(job.id) };
 }
 
-function JobPanel({ job, error, stop }: { job: Job | null; error: string; stop: () => void }) {
+export function JobPanel({ job, error, stop }: { job: Job | null; error: string; stop: () => void }) {
   const box = useRef<HTMLPreElement>(null);
   useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [job?.log.length]);
   if (!job && !error) return null;
@@ -162,7 +162,7 @@ export function StepsTab({ d, reload, set, mode }: TabProps & { mode: 'edit' | '
 
 /** Finished videos in the project's out folder, playable here. */
 export function ResultsTab({ d, reload }: TabProps) {
-  const videos = d.outputs.filter((o) => o.video), others = d.outputs.filter((o) => !o.video);
+  const videos = d.outputs.filter((o) => o.video), sounds = d.outputs.filter((o) => o.audio), others = d.outputs.filter((o) => !o.video && !o.audio);
   const [pick, setPick] = useState(videos[0]?.name || '');
   useEffect(() => { if (!videos.some((v) => v.name === pick)) setPick(videos[0]?.name || ''); }, [videos, pick]);
   if (!d.outputs.length) return <div className="empty"><h2>No finished video yet</h2><p>Videos cut in the Edit and Finish tabs appear here, saved in <span className="path">{d.paths.out.path}</span>.</p></div>;
@@ -170,11 +170,12 @@ export function ResultsTab({ d, reload }: TabProps) {
     <>
       <div className="bar2"><div className="grow path">{d.paths.out.path}</div><button className="btn" onClick={() => api.reveal(d.paths.out.path)}>Show in Finder</button><button className="btn" onClick={() => reload()}>Refresh</button></div>
       <div className="results">
-        <div className="player">{pick && <video key={pick} src={api.outUrl(d.name, pick)} controls preload="metadata" />}</div>
+        <div className="player">{pick ? <video key={pick} src={api.outUrl(d.name, pick)} controls preload="metadata" /> : <div className="empty">No finished video yet.</div>}</div>
         <div className="outList">
           {videos.map((o) => (
             <button key={o.name} className={'out' + (o.name === pick ? ' on' : '')} onClick={() => setPick(o.name)}><b>{o.name}</b><span className="dim">{size(o.size)} · {ago(o.time)}</span></button>
           ))}
+          {sounds.map((o) => <div key={o.name} className="out sound"><b>{o.name}</b><span className="dim">{size(o.size)} · {ago(o.time)}</span><audio src={api.outUrl(d.name, o.name) + '?t=' + Math.round(o.time)} controls preload="none" /></div>)}
           {others.map((o) => <a key={o.name} className="out" href={api.outUrl(d.name, o.name)} target="_blank" rel="noreferrer"><b>{o.name}</b><span className="dim">{size(o.size)} · image</span></a>)}
         </div>
       </div>

@@ -13,6 +13,8 @@ http://localhost:4780.
   choose; *Add existing folder* turns a folder into a project without touching what is in it; *Remove* only takes it off the list.
 - **Script** and **Delivery.** Edit what you say and how you say it. The delivery editor shows each line the way the
   teleprompter will, and refuses a change that alters the words.
+- **Guide voice.** Hear how a line should sound before you record it: *Listen* on any line in the Delivery tab, or `L` in
+  the recorder. See below.
 - **Record.** Set the pace and open the recorder. Takes are saved straight into the project; no folder to pick, and because
   the page is served from localhost Chrome lists all your microphones and cameras.
 - **Edit** and **Finish.** Run each step, or all of them, and watch the log while it works.
@@ -75,6 +77,30 @@ live outside the repository, in `~/Movies/code_mode/takes`.
 5. **Finish.** `./studio looks` and `./studio sound` prepare the colour look and the cleaned voice track, then
    `./studio cut --out cut-2.mp4 --look A2 --parts parts2 --reuse-from parts --joined joined2.mov --sound B`.
 
+## Guide voice
+
+A guide is one line of the script read aloud the way its delivery marks ask, in a voice from ElevenLabs, which can be your
+own voice clone. Set it up once under **Guide voice** on the projects page: paste an ElevenLabs API key, pick the voice
+and the model. Then every line in the Delivery tab has a button: *Make guide · N characters* the first time, *Listen* after.
+While it plays, the preview lights up each word as it is said and fills each pause while it is held. *Make the missing
+guides* does the rest of the script in one run and joins everything into `out/talk-track.wav`.
+
+- **What is sent, what is done here.** A line goes to ElevenLabs once, as plain text, with the bold words in capitals (an
+  option). The answer comes back with the time of every character and is kept in the project (`work/voice/raw/`). From
+  that, on this machine: the speech is brought to the pacer's pace without changing its pitch, and every marked pause is
+  set to its exact length by adding or removing silence at the quietest point between the two words.
+- **What it costs.** A line's characters, once. Listening again, changing a pause length or changing the pace is free. A
+  line is sent again only if its words, the voice or the model change, or if different words are bold while capitals are
+  on. The page shows the character count before anything is sent, and the account's usage where the key allows reading it.
+- **The key.** Kept in `.studio/settings.json` (not committed, readable only by you) or taken from `ELEVENLABS_API_KEY`.
+  It goes from the browser to the local server once, when you save it, and from the server to ElevenLabs. It is never
+  sent back to the page, written to a log or put in a project.
+- **In the recorder.** `L` plays the current line's guide and the teleprompter follows the voice instead of the pacer.
+  The recorder only plays guides that exist, so it never spends anything, and starting a take stops the guide.
+- `./studio voice` reports what exists; `--all` makes what is missing and the talk track; `--line ID` makes one.
+
+Whether the result sounds right has to be judged by ear: stress from capitals in particular depends on the voice and model.
+
 ## The recorder
 
 - **Teleprompter.** Each line is shown phrase by phrase. Bold is the word to lean on. One amber bar is a short pause, two
@@ -91,14 +117,14 @@ live outside the repository, in `~/Movies/code_mode/takes`.
 
 ```
 app/              the interface: React + TypeScript (Vite). `npm run dev` in app/ for hot reload against a running `./studio app --no-open`
-studiolib/        projects, script parsing, delivery marks, and server.py, the local server behind the app (standard library only)
+studiolib/        projects, script parsing, delivery marks, voice.py (guide audio), and server.py, the local server behind the app (standard library only)
 studio            the command line; `./studio app` starts the app
 recorder/         recorder template, lib.js (pace and take measurement), tests
 edit/             analyze, align, plan, render (films graphics), cut
 polish/           voice clean-up (lab, voice, full) and colour looks (grade)
 background/       experiments: cut the speaker out and add things behind him (matte, design, layers, comp)
 projects/         projects that live in this repository
-tests/            unit tests and app.e2e.js, the end-to-end test of the app
+tests/            unit tests, app.e2e.js (the end-to-end test of the app) and fake_elevenlabs.py, a stand-in for the ElevenLabs API
 ```
 
 `CLAUDE.md` has the working rules, the checks to run after a change, and the things learned the hard way.

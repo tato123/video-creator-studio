@@ -23,6 +23,7 @@ export function Projects() {
       <header className="top">
         <div className="brand">Video Creator Studio</div>
         <div className="spacer" />
+        <button className="btn" onClick={() => nav('/voice')}>Guide voice</button>
         <button className="btn" onClick={() => setDialog('add')}>Add existing folder</button>
         <button className="btn primary" onClick={() => setDialog('new')}>New project</button>
       </header>

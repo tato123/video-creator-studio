@@ -30,6 +30,19 @@ const LIB = (() => {
     return { words, pauses, dur: t, syl, wpm: t > 0 ? words.length / t * 60 : 0 };
   }
 
+  // a guide voice's word and pause times (made by the studio app), in the shape schedule() gives, so the teleprompter can
+  // follow either. A word stays lit until the next one begins, unless a marked pause sits between them.
+  function guideSchedule(phr, g) {
+    const words = [], pauses = []; let k = 0, z = 0;
+    phr.forEach((ph, pi) => {
+      ph.w.forEach(() => { const t = g.words[k++] || [g.duration, g.duration]; words.push({ t0: t[0], t1: t[1], ph: pi }); });
+      if (ph.p && pi < phr.length - 1) { const q = g.pauses[z++], end = words[words.length - 1].t1; pauses.push({ t0: q ? q[0] : end, t1: q ? q[1] : end, ph: pi, kind: ph.p, after: words.length - 1, held: !!q }); }
+    });
+    const held = new Set(pauses.filter((q) => q.held).map((q) => q.after));
+    for (let i = 0; i < words.length - 1; i++) if (!held.has(i)) words[i].t1 = words[i + 1].t0;
+    return { words, pauses, dur: g.duration, wpm: g.duration > 0 ? words.length / g.duration * 60 : 0 };
+  }
+
   /* Measures a take from its sound alone: pace, which of the marked pauses were held, and the longest stretch without one.
        x    mono samples          sr   sample rate
        seg  {start, end} seconds  from "go" to the key press that saved the take
@@ -106,6 +119,6 @@ const LIB = (() => {
       extra: gaps.filter((g, j) => !used.has(j) && g.len >= 0.3).length, marks, run, level: { speech: Math.round(speech), floor: Math.round(floor) } };
   }
 
-  return { totals, sylDur, schedule, analyze };
+  return { totals, sylDur, schedule, guideSchedule, analyze };
 })();
 if (typeof module !== 'undefined') module.exports = LIB;

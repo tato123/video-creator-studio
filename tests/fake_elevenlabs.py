@@ -1,0 +1,62 @@
+"""A stand-in for the ElevenLabs API, for tests: the same paths and answer shapes, no network, no credits.
+
+Speech is a tone for every letter (70 ms each) and silence for spaces and punctuation, so tests can measure exactly where the
+words and pauses are. Counts the text-to-speech requests it gets: GET /_count.
+
+    python3 tests/fake_elevenlabs.py [port]          then point the studio at it with ELEVENLABS_BASE_URL=http://127.0.0.1:<port>
+"""
+import array, base64, io, json, math, sys, threading, time, wave
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+RATE, PER = 22050, 0.07
+STATE = dict(tts=0, texts=[], keys=set(), refuse_context=False, no_timing=False, calls=0, delay=0.0)
+
+
+def speak(text):
+    pcm = array.array('h'); start, end = [], []
+    for i, ch in enumerate(text):
+        start.append(round(i * PER, 4)); end.append(round((i + 1) * PER, 4)); n = int(PER * RATE)
+        pcm.extend(int(9000 * math.sin(2 * math.pi * 220 * k / RATE)) if ch.isalnum() else 0 for k in range(n))
+    buf = io.BytesIO()
+    with wave.open(buf, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(pcm.tobytes())
+    return buf.getvalue(), dict(characters=list(text), character_start_times_seconds=start, character_end_times_seconds=end)
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def out(self, code, body):
+        raw = json.dumps(body).encode(); self.send_response(code); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(raw))); self.end_headers(); self.wfile.write(raw)
+
+    def do_GET(self):
+        path = self.path.split('?')[0]
+        if path == '/_count': return self.out(200, dict(tts=STATE['tts'], texts=STATE['texts'], keys=sorted(STATE['keys'])))
+        if self.headers.get('xi-api-key') != 'test-key': return self.out(401, dict(detail=dict(status='invalid_api_key', message='Invalid API key')))
+        if path == '/v2/voices': return self.out(200, dict(voices=[
+            dict(voice_id='premade1', name='Stock Voice', category='premade', fine_tuning=dict(state={})),
+            dict(voice_id='pvc123', name='My Own Voice', category='professional', fine_tuning=dict(state={'eleven_multilingual_v2': 'fine_tuned', 'eleven_turbo_v2_5': 'not_started'}))], has_more=False))
+        if path == '/v1/models': return self.out(200, [dict(model_id='eleven_multilingual_v2', name='Eleven Multilingual v2', can_do_text_to_speech=True, model_rates=dict(character_cost_multiplier=1)),
+                                                       dict(model_id='eleven_flash_v2_5', name='Eleven Flash v2.5', can_do_text_to_speech=True, model_rates=dict(character_cost_multiplier=0.5)),
+                                                       dict(model_id='scribe_v1', name='Scribe', can_do_text_to_speech=False)])
+        if path == '/v1/user/subscription': return self.out(200, dict(tier='creator', character_count=1200 + sum(len(t) for t in STATE['texts']), character_limit=100000))
+        self.out(404, dict(detail='not found'))
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}'); STATE['keys'].add(self.headers.get('xi-api-key') or '')
+        if self.headers.get('xi-api-key') != 'test-key': return self.out(401, dict(detail=dict(status='invalid_api_key', message='Invalid API key')))
+        if '/v1/text-to-speech/' in self.path and '/with-timestamps' in self.path:
+            if '/pvc123/' not in self.path and '/premade1/' not in self.path: return self.out(404, dict(detail=dict(message='voice not found')))
+            STATE['calls'] += 1; time.sleep(STATE['delay'])
+            if STATE['refuse_context'] and ('previous_text' in body or 'next_text' in body): return self.out(422, dict(detail=dict(message='previous_text is not supported by this model')))
+            STATE['tts'] += 1; STATE['texts'].append(body['text']); audio, al = speak(body['text'])
+            if STATE['no_timing']: al = None
+            return self.out(200, dict(audio_base64=base64.b64encode(audio).decode(), alignment=al, normalized_alignment=al))
+        self.out(404, dict(detail='not found'))
+
+
+def start(port=0):
+    srv = ThreadingHTTPServer(('127.0.0.1', port), H); srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start(); return srv
+
+
+if __name__ == '__main__':
+    srv = start(int(sys.argv[1]) if len(sys.argv) > 1 else 4799); print('fake ElevenLabs at http://127.0.0.1:%d' % srv.server_address[1], flush=True); threading.Event().wait()

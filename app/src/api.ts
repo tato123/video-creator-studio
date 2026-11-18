@@ -15,7 +15,7 @@ export type Steps = {
   analyze: number | null; align: number | null; plan: number | null; frames: number | null; graphics: number | null; clips: number;
   cut: number | null; looks: number | null; sound: number | null; has_graphics: boolean; has_frames: boolean; takes_log: number | null;
 };
-export type Output = { name: string; size: number; time: number; video: boolean };
+export type Output = { name: string; size: number; time: number; video: boolean; audio: boolean };
 export type Pace = { wpm: number; short_pause: number; long_pause: number };
 export type Detail = {
   name: string; title: string; root: string;
@@ -31,6 +31,17 @@ export type Detail = {
 export type Job = { id: string; project: string; step: string; state: 'running' | 'done' | 'failed' | 'stopped'; code: number | null; started: number; ended: number | null; log: string[]; n: number };
 export type Folder = { path: string; parent: string | null; dirs: string[]; is_project: boolean; home: string };
 export type TextFile = 'script' | 'delivery' | 'lines';
+// guide voice (studiolib/voice.py). The API key goes to the server and never comes back: has_key is all the page learns.
+export type VoiceSettings = { voice_id: string; voice_name: string; model_id: string; caps: boolean; match_pace: boolean; has_key: boolean; key_from_env: boolean; file: string };
+export type VoiceOption = { voice_id: string; name: string; category: string; tuned: string[] };
+export type VoiceModel = { model_id: string; name: string; cost: number };
+export type VoiceUsage = { used: number | null; limit: number | null; tier: string | null };
+export type VoiceLine = { chars: number; ready: boolean; paid: boolean; duration: number | null };
+export type VoiceStatus = { settings: VoiceSettings; lines: Record<string, VoiceLine>; missing_chars: number; total_chars: number; track: boolean };
+export type Guide = {
+  key: string; line: string; chars: number; duration: number; words: [number, number][]; pauses: [number, number, number][];
+  tempo: number; natural_wpm: number; shaped: boolean; voice_name: string; model_id: string; cached: boolean; spent: number;
+};
 
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   const r = await fetch(url, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -56,6 +67,14 @@ export const api = {
   stop: (id: string) => call<{ ok: boolean }>('DELETE', '/api/jobs/' + id),
   outUrl: (name: string, file: string) => p(name) + '/out/' + encodeURIComponent(file),
   recorderUrl: (name: string) => '/recorder/' + encodeURIComponent(name),
+  voice: () => call<VoiceSettings>('GET', '/api/voice'),
+  saveVoice: (patch: Partial<VoiceSettings> & { api_key?: string; forget_key?: boolean }) => call<VoiceSettings>('PUT', '/api/voice', patch),
+  voices: () => call<VoiceOption[]>('GET', '/api/voice/voices'),
+  models: () => call<VoiceModel[]>('GET', '/api/voice/models'),
+  usage: () => call<VoiceUsage>('GET', '/api/voice/usage'),
+  voiceStatus: (name: string) => call<VoiceStatus>('GET', p(name) + '/voice'),
+  guide: (name: string, line: string) => call<Guide>('POST', p(name) + '/voice/' + encodeURIComponent(line), {}),
+  guideUrl: (name: string, line: string, key: string) => p(name) + '/voice/' + encodeURIComponent(line) + '.wav?k=' + key,
 };
 
 export const ago = (t: number | null | undefined) => {
@@ -67,4 +86,5 @@ export const ago = (t: number | null | undefined) => {
   return new Date(t * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 };
 export const size = (b: number) => (b > 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB');
+export const count = (n: number) => Math.round(n).toLocaleString('en-US');
 export const clock = (s: number) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');

@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { api, Piece } from './api';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, count, Piece } from './api';
 import type { TabProps } from './Project';
+import { GuidePanel, Playing, useGuides } from './Voice';
+import { useJob } from './Steps';
 
 /** The spoken script, and the optional plan of how beats are split into lines. */
 export function ScriptTab({ d, set }: TabProps) {
@@ -38,6 +40,38 @@ export function ScriptTab({ d, set }: TabProps) {
   );
 }
 
+/** A line as the teleprompter shows it. While its guide plays, the words said so far light up and the pause being held fills. */
+function Prompt({ rows, now }: { rows: Row[]; now: Playing | null }) {
+  let word = 0, pause = 0;
+  return (
+    <div className={'prompt' + (now ? ' live' : '')}>
+      {rows.map((r, i) => {
+        const marked = r.pause > 0 && i < rows.length - 1, z = marked ? pause++ : -1;
+        return (
+          <div key={i}>
+            {r.words.map((w, k) => { const n = word++; return <span key={k} className={(w.st ? 'st' : '') + (now ? (n < now.word || (n === now.word && now.pause >= 0) ? ' said' : n === now.word ? ' now' : '') : '')}>{w.t} </span>; })}
+            {marked && <span className={'pz' + (now && now.pause === z ? ' now' : '')}><i />{r.pause === 2 && <i />}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** One line's guide: play it if it exists, or say what making it would use. Guides are made from the saved marks. */
+function Listen({ id, line, g, unsaved, bad, making }: { id: string; line: { chars: number; paid: boolean; ready: boolean; duration: number | null }; g: ReturnType<typeof useGuides>; unsaved: boolean; bad: boolean; making: boolean }) {
+  const playing = g.now?.line === id, busy = g.busy === id, made = g.last && g.last.line === id ? g.last : null;
+  const why = bad ? 'Fix the marks first.' : unsaved ? 'Save the marks first: the guide is made from what is saved.' : making && !line.paid ? 'The missing guides are being made now.' : '';
+  return (
+    <span className="listen">
+      {made && !busy && <span className="dim small">{made.duration.toFixed(1)} s{made.shaped ? Math.abs(made.tempo - 1) >= 0.02 ? ' · the voice reads at ' + made.natural_wpm + ' wpm, played ' + Math.round(Math.abs(made.tempo - 1) * 100) + '% ' + (made.tempo > 1 ? 'faster' : 'slower') : '' : ' · no timing came back, so pauses are as the voice read them'}{made.spent ? ' · ' + count(made.spent) + ' characters used' : ''}</span>}
+      <button className={'btn small' + (playing ? ' on' : '')} disabled={(!!why && !playing) || (!!g.busy && !busy)} title={why} onClick={() => (playing ? g.stop() : g.play(id))}>
+        {busy ? (line.paid ? 'Preparing…' : 'Asking ElevenLabs…') : playing ? 'Stop' : line.paid ? 'Listen' : 'Make guide · ' + count(line.chars) + ' characters'}
+      </button>
+    </span>
+  );
+}
+
 // ---- delivery marks: the same small format the studio reads (see studiolib/script.py)
 const rowsOf = (p: Piece) => p.phr.map((ph, i) => {
   let out = '', bold = false;
@@ -64,7 +98,9 @@ const mismatch = (rows: Row[], p: Piece) => {
 };
 
 /** How to say each line: phrases, pauses, stressed words, with the teleprompter's view of it beside the text. */
-export function DeliveryTab({ d, set }: TabProps) {
+export function DeliveryTab({ d, set, reload }: TabProps) {
+  const g = useGuides(d), vs = g.status, voiceOn = !!vs && vs.settings.has_key && !!vs.settings.voice_id, refreshGuides = g.refresh;
+  const job = useJob(d.name, d.job, useCallback(() => { reload(); refreshGuides(); }, [reload, refreshGuides]));
   const pieces = useMemo(() => d.data.beats.flatMap((b) => b.pieces.map((p) => ({ p, beat: b }))), [d]);
   const initial = useMemo(() => Object.fromEntries(pieces.map(({ p }) => [p.id, rowsOf(p)])), [pieces]);
   const [text, setText] = useState<Record<string, string>>(initial);
@@ -90,19 +126,16 @@ export function DeliveryTab({ d, set }: TabProps) {
         {msg && <span className="dim">{msg}</span>}
         <button className="btn primary" disabled={!dirty || errors > 0} onClick={save}>{errors ? errors + ' lines do not match the script' : 'Save marks'}</button>
       </div>
+      <GuidePanel d={d} g={g} job={job} />
       {d.data.beats.map((b) => (
         <section key={b.id}>
           <h2>Beat {b.n}: {b.title}</h2>
           {b.pieces.map((p) => (
             <div key={p.id} className={'mark2' + (parsed[p.id].error ? ' err' : '')} data-line={p.id}>
-              <div className="markHead"><span className="chip">{p.id}</span><span className={'chip' + (p.kind === 'vo' ? ' warn' : '')}>{p.kind === 'vo' ? 'voice over · ' + p.graphic : 'on camera'}</span>{d.drafted.includes(p.id) && <span className="chip">draft</span>}</div>
+              <div className="markHead"><span className="chip">{p.id}</span><span className={'chip' + (p.kind === 'vo' ? ' warn' : '')}>{p.kind === 'vo' ? 'voice over · ' + p.graphic : 'on camera'}</span>{d.drafted.includes(p.id) && <span className="chip">draft</span>}<span className="spacer" />{voiceOn && vs!.lines[p.id] && <Listen id={p.id} line={vs!.lines[p.id]} g={g} unsaved={text[p.id] !== initial[p.id]} bad={!!parsed[p.id].error} making={!!job.busy} />}</div>
               <div className="markCols">
                 <textarea className="editor" rows={Math.max(2, (text[p.id] ?? '').split('\n').length)} value={text[p.id] ?? ''} onChange={(e) => setText({ ...text, [p.id]: e.target.value })} spellCheck={false} />
-                <div className="prompt">
-                  {parsed[p.id].rows.map((r, i) => (
-                    <div key={i}>{r.words.map((w, k) => <span key={k} className={w.st ? 'st' : ''}>{w.t} </span>)}{r.pause > 0 && i < parsed[p.id].rows.length - 1 && <span className="pz"><i />{r.pause === 2 && <i />}</span>}</div>
-                  ))}
-                </div>
+                <Prompt rows={parsed[p.id].rows} now={g.now && g.now.line === p.id ? g.now : null} />
               </div>
               {parsed[p.id].error && <div className="alert small">{parsed[p.id].error}</div>}
             </div>

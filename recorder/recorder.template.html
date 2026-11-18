@@ -175,6 +175,7 @@ dialog video{width:100%;border-radius:10px;background:#000;display:block}
       <div class="controls">
         <button id="btnMain" class="btn rec">Record this line<kbd>Space</kbd></button>
         <button id="btnCancel" class="btn">Discard this take<kbd>Esc</kbd></button>
+        <button id="btnListen" class="btn" hidden>Hear this line<kbd>L</kbd></button>
       </div>
       <div id="status" class="status"></div>
       <div class="devices">
@@ -201,6 +202,7 @@ dialog video{width:100%;border-radius:10px;background:#000;display:block}
           <li>Flubbed it? Press <b>Esc</b> to throw the take away, or save it and press <b>Up</b> to record the line again.</li>
           <li>Each line lists its own takes. The newest is used unless you click another one.</li>
           <li>The teleprompter shows each line phrase by phrase: <b>bold</b> is the word to lean on, one amber bar is a short pause, two bars a long one. With the pacer on, a highlight moves through the words at your pace and waits at each bar.</li>
+          <li id="helpListen" hidden>Press <b>L</b> to hear the line in your guide voice, with the teleprompter following it word by word. Guides are made in the app's Delivery tab; the recorder only plays ones that already exist, so it never spends credits. Listen through headphones or let it finish before you record.</li>
           <li>After each take you get its pace, how many of the marked pauses you held, and your longest run without a pause. These are measured from the sound of the take, so treat single pauses as a close guess.</li>
         </ol>
       </div>
@@ -219,7 +221,7 @@ dialog video{width:100%;border-radius:10px;background:#000;display:block}
   <div class="pTop"><span id="pBeat"></span><span id="pKind" class="pKind"></span><span class="spacer"></span><span id="pPace" class="pPace" hidden><i></i><b></b></span><span id="pCount" class="pCount" hidden></span><span id="pRec" class="pRec" hidden><i></i><b id="pTime">0:00</b></span></div>
   <div id="pBox" class="pBox"><div id="pText" class="pText"></div></div>
   <div class="pBottom"><div id="pNext" class="pNext"></div><img id="pThumb" class="pThumb" hidden alt=""></div>
-  <div class="pHint"><span>Space: record, then save</span><span>Esc: discard</span><span>Up / Down: lines</span><span>P: pacer</span><span>[ ]: pace</span><span>K: marks</span><span>+ / -: size</span><span>M: mirror</span><span>V: flip</span><span>F: full screen</span></div>
+  <div class="pHint"><span>Space: record, then save</span><span>Esc: discard</span><span>Up / Down: lines</span><span>P: pacer</span><span id="pHintL" hidden>L: hear it</span><span>[ ]: pace</span><span>K: marks</span><span>+ / -: size</span><span>M: mirror</span><span>V: flip</span><span>F: full screen</span></div>
 </div>
 
 <script id="script-data" type="application/json">__SCRIPT_JSON__</script>
@@ -259,6 +261,7 @@ const keyCmd = (e) => {
     case ']': return 'faster';
     case 'k': case 'K': return 'marks';
     case 'p': case 'P': return 'pace';
+    case 'l': case 'L': return 'listen';
   }
   return null;
 };
@@ -270,7 +273,7 @@ function main() {
   $('#main').hidden = false;
   const S = { li: 0, phase: 'idle', countdown: 0, takes: [], picks: {}, dir: null, takesDir: null, warned: false,
     stream: null, rec: null, recStarted: null, t0: 0, segStart: 0, goAt: 0, cur: null, chunks: [], blobs: {}, pw: null, clock: null, cd: null, pre: null,
-    pace: loadPace(), last: null };
+    pace: loadPace(), last: null, guide: null };
   document.title = DATA.title + ' · recorder'; $('#brandTitle').textContent = DATA.title;
   window.__rec = S; // for debugging from the console
   const now = () => (performance.now() - S.t0) / 1000;
@@ -382,6 +385,7 @@ function main() {
   /* ---------- recording: one take is one line */
   function startTake() {
     if (S.phase !== 'idle') return;
+    stopGuide();                                    // the guide voice must never end up in a take
     if (!S.stream) { toast('Turn on the camera and mic first.'); return; }
     if (canFS && !S.dir && !S.warned) { S.warned = true; banner('No project folder is connected, so takes would go to your Downloads folder. Choose the project folder first, or press Space again to record anyway.'); return; }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -486,15 +490,37 @@ function main() {
   }
 
   /* ---------- navigation */
-  function move(d) { if (S.phase !== 'idle') return; S.li = Math.max(0, Math.min(LINES.length - 1, S.li + d)); render(); sync(); }
-  function goBeat(bi) { if (S.phase !== 'idle') return; S.li = LINES.findIndex((l) => l.bi === bi); render(); sync(); }
+  function move(d) { if (S.phase !== 'idle') return; stopGuide(); S.li = Math.max(0, Math.min(LINES.length - 1, S.li + d)); render(); sync(); }
+  function goBeat(bi) { if (S.phase !== 'idle') return; stopGuide(); S.li = LINES.findIndex((l) => l.bi === bi); render(); sync(); }
   function setPace(patch) { Object.assign(S.pace, patch); S.pace.wpm = Math.max(100, Math.min(260, Math.round(+S.pace.wpm || PACE0.wpm)));
     try { localStorage.setItem(KEY + 'pace', JSON.stringify({ on: S.pace.on, wpm: S.pace.wpm, marks: S.pace.marks })); } catch (e) { /* ignore */ } drawPace(); sync(); }
   function command(c) {
     if (c === 'toggle') { if (S.phase === 'idle') startTake(); else if (S.phase === 'recording') stopTake(true); }
     else if (c === 'record') startTake(); else if (c === 'save') stopTake(true); else if (c === 'cancel') stopTake(false);
     else if (c === 'next') move(1); else if (c === 'prev') move(-1); else if (c === 'pace') setPace({ on: !S.pace.on });
+    else if (c === 'listen') listen();
     else if (c === 'slower') setPace({ wpm: S.pace.wpm - 5 }); else if (c === 'faster') setPace({ wpm: S.pace.wpm + 5 }); else if (c === 'marks') setPace({ marks: !S.pace.marks });
+  }
+
+  /* ---------- guide voice: hear how the line should sound. Guides are made in the app (Delivery tab); here they are only played. */
+  const G = { audio: null, busy: false };
+  function stopGuide() { const a = G.audio; G.audio = null; if (a) { a.onended = a.onerror = a.onplaying = null; a.pause(); } if (S.guide) { S.guide = null; render(); sync(); } }
+  async function listen() {
+    if (G.audio || G.busy) { stopGuide(); return; }
+    if (S.phase !== 'idle') return;
+    if (!API) { toast('Guide audio plays when the recorder is opened from the studio app.'); return; }
+    const { p } = cur(), li = S.li, at = API + '/voice/' + encodeURIComponent(p.id); G.busy = true;
+    try {
+      const st = await (await fetch(API + '/voice')).json(), ln = st.lines && st.lines[p.id];
+      if (!ln || !ln.paid) { toast(st.settings && st.settings.has_key && st.settings.voice_id ? 'No guide for this line yet. Make it in the Delivery tab of the app.' : 'No guide voice is set up yet. See Voice settings in the app.'); return; }
+      const r = await fetch(at, { method: 'POST' }), g = await r.json();            // already paid for: found, or reshaped to the current pauses and pace
+      if (!r.ok) throw new Error(g.error || 'the app answered ' + r.status);
+      if (S.li !== li || S.phase !== 'idle') return;
+      const a = new Audio(at + '.wav?k=' + g.key); G.audio = a;
+      a.onplaying = () => { if (G.audio !== a) return; S.guide = { li, at: Date.now() - a.currentTime * 1000, sch: LIB.guideSchedule(p.phr, g), voice: g.voice_name || 'guide voice' }; render(); sync(); };
+      a.onended = stopGuide; a.onerror = () => { stopGuide(); toast('The guide audio could not be played.'); };
+      await a.play();
+    } catch (e) { stopGuide(); toast('Could not play the guide: ' + e.message); } finally { G.busy = false; }
   }
 
   /* ---------- takes: play, use, remove */
@@ -535,7 +561,7 @@ function main() {
       const d = document.createElement('div'); d.className = 'piece' + (idx === S.li ? ' cur' : '');
       d.innerHTML = '<div class="meta"><span class="chip ' + (p.kind === 'vo' ? 'vo' : '') + '">' + esc(kindLabel(p)) + '</span>' + (p.note ? '<span style="color:var(--faint);font-size:12px">' + esc(p.note) + '</span>' : '') +
         '<span class="tick ' + (using ? 'yes' : '') + '">' + (using ? 'using take ' + (ts.indexOf(using) + 1) : 'not recorded') + '</span></div><p>' + esc(p.text) + '</p>' + (p.frame && THUMBS[p.frame] ? '<img alt="" src="' + THUMBS[p.frame] + '">' : '');
-      d.onclick = () => { if (S.phase === 'idle') { S.li = idx; render(); sync(); } };
+      d.onclick = () => { if (S.phase === 'idle') { if (idx !== S.li) stopGuide(); S.li = idx; render(); sync(); } };
       if (ts.length) {
         const row = document.createElement('div'); row.className = 'tks'; row.innerHTML = '<span class="lbl">Takes:</span>';
         ts.forEach((t, k) => {
@@ -555,6 +581,7 @@ function main() {
     mb.firstChild.textContent = rec ? 'Save take, next line' : S.phase === 'countdown' ? 'Get ready' : S.phase === 'finishing' ? 'Saving' : 'Record this line';
     mb.className = 'btn ' + (rec ? 'save' : 'rec'); mb.disabled = !S.stream || S.phase === 'countdown' || S.phase === 'finishing';
     $('#btnCancel').disabled = !(rec || S.phase === 'countdown');
+    const lb = $('#btnListen'); lb.hidden = !API; lb.disabled = busy; lb.firstChild.textContent = S.guide ? 'Stop the guide' : 'Hear this line';
     ['selCam', 'selMic', 'selMime', 'chkRaw'].forEach((id) => { $('#' + id).disabled = busy; });
     $('#videoWrap').classList.toggle('live', rec || S.phase === 'countdown');
     $('#recBadge').hidden = !rec; if (!rec) $('#recTime').textContent = '0:00';
@@ -570,7 +597,7 @@ function main() {
   function sync() {
     if (!S.pw || S.pw.closed) return;
     const { p } = cur();
-    S.pw.postMessage({ src: 'cm-rec', type: 'state', li: S.li, phase: S.phase, countdown: S.countdown, goAt: S.goAt, ready: !!S.stream, taken: lineTakes(p.id).length, pace: S.pace, d: LIB.sylDur(TOT(), S.pace), lastTake: S.last }, '*');
+    S.pw.postMessage({ src: 'cm-rec', type: 'state', li: S.li, phase: S.phase, countdown: S.countdown, goAt: S.goAt, ready: !!S.stream, taken: lineTakes(p.id).length, pace: S.pace, d: LIB.sylDur(TOT(), S.pace), lastTake: S.last, guide: S.guide }, '*');
   }
   function openPrompter() {
     if (S.pw && !S.pw.closed) { S.pw.focus(); return; }
@@ -592,7 +619,7 @@ function main() {
   }, true);
   document.addEventListener('keyup', (e) => { const tag = (e.target.tagName || '').toLowerCase(); if (e.key === ' ' && !$('#player').open && tag !== 'input' && tag !== 'select') e.preventDefault(); }, true);
   $('#btnFolder').onclick = chooseFolder; $('#btnPrompter').onclick = openPrompter; $('#btnCam').onclick = startStream;
-  $('#btnMain').onclick = () => command('toggle'); $('#btnCancel').onclick = () => command('cancel');
+  $('#btnMain').onclick = () => command('toggle'); $('#btnCancel').onclick = () => command('cancel'); $('#btnListen').onclick = (e) => { e.currentTarget.blur(); command('listen'); };
   $('#selCam').onchange = startStream; $('#selMic').onchange = startStream; $('#chkRaw').onchange = startStream;
   // a control that keeps the focus would swallow the next Space, so it is given up after every change
   $('#selCam').addEventListener('change', (e) => e.target.blur()); $('#selMic').addEventListener('change', (e) => e.target.blur()); $('#selMime').addEventListener('change', (e) => e.target.blur()); $('#chkRaw').addEventListener('change', (e) => e.target.blur());
@@ -610,7 +637,7 @@ function main() {
   else if (!canFS) banner('This browser cannot save straight into a folder, so each take will download instead. Chrome saves into the folder you choose.');
   (async () => {
     if (API) {                                                       // served by the studio app: no folder to choose
-      S.dir = { name: window.STUDIO_TAKES || 'the project' }; S.takesDir = serverDir(API + '/takes/'); $('#helpFolder').hidden = true;
+      S.dir = { name: window.STUDIO_TAKES || 'the project' }; S.takesDir = serverDir(API + '/takes/'); $('#helpFolder').hidden = true; $('#helpListen').hidden = false;
       const bl = $('#backLink'); bl.href = window.STUDIO_BACK || '/'; bl.hidden = false;
       await openTakes().catch((e) => banner('Could not reach the studio app: ' + e.message));
     }
@@ -624,7 +651,7 @@ function main() {
 /* ======================================================================== teleprompter */
 function prompter() {
   const root = $('#prompter'); root.hidden = false; document.title = 'Teleprompter · ' + DATA.title;
-  const P = { li: 0, phase: 'idle', countdown: 0, goAt: 0, ready: false, taken: 0, pace: loadPace(), d: 0.23, lastTake: null, cap: 76, last: 0, linked: false, shown: -1, shownKey: '', shownAt: 0, words: [], pz: [], phs: [], sch: null };
+  const P = { li: 0, phase: 'idle', countdown: 0, goAt: 0, ready: false, taken: 0, pace: loadPace(), d: 0.23, lastTake: null, guide: null, cap: 76, last: 0, linked: false, shown: -1, shownKey: '', shownAt: 0, words: [], pz: [], phs: [], sch: null };
   const LEAD = 350;                        // ms after "go" before the pacer moves: nobody starts on the dot
   try { const j = JSON.parse(localStorage.getItem(KEY + 'prompter') || '{}'); if (j.cap) P.cap = j.cap; root.classList.toggle('mirror', !!j.mirror); root.classList.toggle('flip', !!j.flip); } catch (e) { /* defaults */ }
   const save = () => { try { localStorage.setItem(KEY + 'prompter', JSON.stringify({ cap: P.cap, mirror: root.classList.contains('mirror'), flip: root.classList.contains('flip') })); } catch (e) { /* ignore */ } };
@@ -669,12 +696,13 @@ function prompter() {
   function tick() {
     const live = P.phase === 'recording';
     if (live) $('#pTime').textContent = fmt((Date.now() - P.goAt) / 1000);
-    const on = P.pace.on && P.linked && P.words.length > 0 && !!P.sch, t = $('#pText'), chip = $('#pPace');
-    chip.hidden = !P.linked; chip.classList.toggle('on', !!P.pace.on); chip.lastChild.textContent = P.pace.on ? P.pace.wpm + ' wpm' : 'pacer off';
+    const g = P.guide && P.guide.li === P.li && P.phase === 'idle' && P.guide.sch.words.length === P.words.length ? P.guide : null;      // the guide voice is playing: follow it instead of the pacer
+    const sch = g ? g.sch : P.sch, on = (P.pace.on || !!g) && P.linked && P.words.length > 0 && !!sch, t = $('#pText'), chip = $('#pPace');
+    chip.hidden = !P.linked; chip.classList.toggle('on', !!P.pace.on || !!g); chip.lastChild.textContent = g ? 'guide voice' : P.pace.on ? P.pace.wpm + ' wpm' : 'pacer off';
     t.classList.toggle('pace', on);
     if (on) {
-      const start = live ? P.goAt + LEAD : P.phase === 'idle' ? P.shownAt + 1200 : Infinity;      // while idle the line runs once as a rehearsal
-      const now = (Date.now() - start) / 1000, W = P.sch.words, Z = P.sch.pauses; let at = -1;
+      const start = g ? g.at : live ? P.goAt + LEAD : P.phase === 'idle' ? P.shownAt + 1200 : Infinity;      // while idle the line runs once as a rehearsal
+      const now = (Date.now() - start) / 1000, W = sch.words, Z = sch.pauses; let at = -1;
       for (let i = 0; i < W.length; i++) {
         const w = W[i], el = P.words[i], cur = now >= w.t0 && now < w.t1;
         el.classList.toggle('said', now >= w.t1); el.classList.toggle('now', cur);
@@ -685,7 +713,7 @@ function prompter() {
         el.classList.toggle('now', cur); el.classList.toggle('done', now >= z.t1);
         if (cur) { el.style.setProperty('--f', Math.round((now - z.t0) / Math.max(0.01, z.t1 - z.t0) * 100) + '%'); at = z.ph; }
       }
-      const over = now >= P.sch.dur;
+      const over = now >= sch.dur;
       P.phs.forEach((el, i) => { el.classList.toggle('cur', i === at); el.classList.toggle('past', over || (at >= 0 && i < at)); });
     } else if (P.words.length && (P.words[0].classList.contains('said') || P.words[0].classList.contains('now') || t.querySelector('.cur,.past,.now,.said'))) {
       P.words.forEach((w) => { w.classList.remove('said', 'now'); }); P.pz.forEach((z) => { z.classList.remove('now', 'done'); }); P.phs.forEach((el) => { el.classList.remove('cur', 'past'); });
@@ -704,6 +732,7 @@ function prompter() {
     if (k === '-' || k === '_') { P.cap = Math.max(28, P.cap - 6); save(); fit(); return; }
     const c = keyCmd(e); if (!c) return; e.preventDefault(); if (e.repeat && c !== 'slower' && c !== 'faster') return; send('cmd', { cmd: c });
   }, true);
+  $('#pHintL').hidden = !API;
   send('hello'); setInterval(() => { if (Date.now() - P.last > 2500) send('hello'); }, 1500);
   draw(); requestAnimationFrame(tick);
 }

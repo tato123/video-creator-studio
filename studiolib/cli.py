@@ -29,6 +29,7 @@ Edit (in this order, after recording)
   studio cut [--name cut-1] [options]              cut the video; pass --look and --sound for the finished version
   studio sound [--strength B] [--from FILE]        clean the joined voice track and set its loudness
   studio looks                                     write the colour looks as .cube files
+  studio voice [--all | --line ID] [--track]       guide audio from ElevenLabs for lines that lack it; --track joins them into out/talk-track.wav
 
 Anything else
   studio run <script> [args...]                    run one of the studio's scripts with the project's settings in place
@@ -124,6 +125,19 @@ def main(argv=None):
         run(p, ['ffmpeg', '-y', '-v', 'error', '-i', src, '-vn', '-ac', '1', '-ar', '48000', raw])
         py(p, 'polish/full.py', raw, os.path.join(p.edit, 'plan.json'), os.path.join(w, 'voice_%s.wav' % a.strength), '--strength', a.strength, '--ceiling', a.ceiling)
     elif cmd == 'looks': py(p, 'polish/grade.py', *rest, cwd=p.workdir('polish'))
+    elif cmd == 'voice':
+        from . import voice
+        ap = argparse.ArgumentParser(prog='studio voice'); ap.add_argument('--all', action='store_true'); ap.add_argument('--line', default=''); ap.add_argument('--track', action='store_true'); a = ap.parse_args(rest)
+        try:
+            data = script.build(p)[0]; st = voice.status(p, data); ids = [a.line] if a.line else [i for i, v in st['lines'].items() if not v['ready']] if a.all else []
+            s = st['settings']; print('voice: %s (%s), %d lines to make' % (s['voice_name'] or s['voice_id'] or 'none chosen', s['model_id'], len(ids)), flush=True); spent = 0
+            for i in ids:
+                g = voice.guide(p, i, data); spent += g['spent']
+                print('%-8s %5.1f s  %4d characters%s' % (i, g['duration'], g['chars'], '' if g['spent'] else '  (already paid for)'), flush=True)
+            if ids: print('characters sent to ElevenLabs this run: %d' % spent)
+            if a.all or a.track: f, n, dur = voice.talk_track(p, data); print('talk track: %s (%d lines, %d:%02d)' % (f, n, dur // 60, dur % 60))
+            if not ids and not a.track and not a.all: print('%d of %d lines have a guide; the rest would cost %d characters' % (sum(v['ready'] for v in st['lines'].values()), len(st['lines']), st['missing_chars']))
+        except voice.VoiceError as e: raise SystemExit(str(e))
     elif cmd == 'run':
         if not rest: raise SystemExit('studio run <script> [args...]')
         s = rest[0] if os.path.isabs(rest[0]) else os.path.join(STUDIO, rest[0])

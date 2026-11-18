@@ -14,18 +14,21 @@ It listens on 127.0.0.1 only and refuses requests that do not come from its own 
     PUT    /api/p/<name>/settings              title, pace, sound, look
     GET|PUT /api/p/<name>/takes/<file>         take files and the takes log (the recorder saves through this)
     GET    /api/p/<name>/out/<file>            a finished video
+    GET|PUT /api/voice                         guide-voice settings (the API key goes in, never comes out); /voices /models /usage ask ElevenLabs
+    GET    /api/p/<name>/voice                 which lines have guide audio, and what the rest would cost in characters
+    POST   /api/p/<name>/voice/<line>          make (or find) a line's guide; GET .../<line>.wav plays it
     POST   /api/p/<name>/jobs                  {step, args}: run a tool; GET /api/jobs/<id>?from=n follows it; DELETE stops it
     POST   /api/reveal                         {path}: show a project folder in Finder
     GET    /recorder/<name>                    the project's recorder, saving straight into the project
 """
 import json, mimetypes, os, re, shutil, subprocess, sys, threading, time, urllib.parse, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from . import project, script
+from . import project, script, voice
 
 STUDIO = project.STUDIO
 DIST = os.path.join(STUDIO, 'app', 'dist')
 SAFE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._ -]{0,120}$')
-MEDIA = ('.mp4', '.mov', '.webm', '.jpg', '.png')
+MEDIA = ('.mp4', '.mov', '.webm', '.jpg', '.png', '.wav', '.m4a', '.mp3')
 JOBS, LOCK = {}, threading.Lock()
 
 
@@ -72,7 +75,7 @@ def steps(p):
 
 def outputs(p):
     if not os.path.isdir(p.out): return []
-    rows = [dict(name=f, size=os.path.getsize(os.path.join(p.out, f)), time=os.path.getmtime(os.path.join(p.out, f)), video=f.lower().endswith(('.mp4', '.mov', '.webm')))
+    rows = [dict(name=f, size=os.path.getsize(os.path.join(p.out, f)), time=os.path.getmtime(os.path.join(p.out, f)), video=f.lower().endswith(('.mp4', '.mov', '.webm')), audio=f.lower().endswith(('.wav', '.m4a', '.mp3')))
             for f in os.listdir(p.out) if f.lower().endswith(MEDIA) and os.path.isfile(os.path.join(p.out, f))]
     return sorted(rows, key=lambda r: -r['time'])
 
@@ -108,6 +111,7 @@ def commands(p, step, a):
     graphics = [s + ['graphics']] if os.path.exists(os.path.join(p.graphics, 'anim_build.py')) else []
     one['edit_all'] = [s + ['analyze'], s + ['align'], s + ['plan']] + graphics + [cut]
     one['finish_all'] = [s + ['looks'], s + ['sound', '--strength', snd], final]
+    one['voice_all'] = [s + ['voice', '--all']]
     if step not in one: raise Fail('Unknown step "%s".' % step)
     return one[step]
 
@@ -157,7 +161,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command != 'HEAD': self.wfile.write(body)
 
     def body(self):
-        n = int(self.headers.get('Content-Length') or 0); raw = self.rfile.read(n) if n else b''
+        n, self.unread = self.unread, 0; raw = self.rfile.read(n) if n else b''
         try: return json.loads(raw or b'{}')
         except ValueError: raise Fail('That request was not valid JSON.')
 
@@ -186,14 +190,14 @@ class Handler(BaseHTTPRequestHandler):
                 left -= len(chunk)
 
     def receive_file(self, path):
-        n = int(self.headers.get('Content-Length') or 0); os.makedirs(os.path.dirname(path), exist_ok=True); tmp = path + '.part'
+        n, self.unread = self.unread, 0; self.close_connection = True; os.makedirs(os.path.dirname(path), exist_ok=True); tmp = path + '.part'
         with open(tmp, 'wb') as fh:
             left = n
             while left > 0:
                 chunk = self.rfile.read(min(1 << 16, left))
                 if not chunk: raise Fail('The upload stopped early.')
                 fh.write(chunk); left -= len(chunk)
-        os.replace(tmp, path)
+        os.replace(tmp, path); self.close_connection = False
 
     def handle_one(self):
         url = urllib.parse.urlsplit(self.path); path = urllib.parse.unquote(url.path); q = dict(urllib.parse.parse_qsl(url.query)); meth = self.command
@@ -229,6 +233,12 @@ class Handler(BaseHTTPRequestHandler):
             opener = 'open' if sys.platform == 'darwin' else 'explorer' if sys.platform.startswith('win') else 'xdg-open'
             if shutil.which(opener): subprocess.Popen([opener, target if os.path.isdir(target) else os.path.dirname(target)])
             return self.send(200, dict(ok=bool(shutil.which(opener))))
+        if seg[:1] == ['voice']:
+            if len(seg) == 1 and meth == 'GET': return self.send(200, voice.public())
+            if len(seg) == 1 and meth == 'PUT': return self.send(200, voice.save(self.body()))
+            if seg[1:] == ['voices'] and meth == 'GET': return self.send(200, voice.voices())
+            if seg[1:] == ['models'] and meth == 'GET': return self.send(200, voice.models())
+            if seg[1:] == ['usage'] and meth == 'GET': return self.send(200, voice.usage())
         if seg[:1] == ['jobs']:
             if len(seg) == 1 and meth == 'GET':
                 with LOCK: return self.send(200, [job_view(j, len(j['log'])) for j in JOBS.values()])
@@ -278,6 +288,10 @@ class Handler(BaseHTTPRequestHandler):
                 f = os.path.join(p.takes if rest[0] == 'takes' else p.out, rest[1])
                 if meth in ('GET', 'HEAD'): return self.send_file(f)
                 if meth == 'PUT' and rest[0] == 'takes': self.receive_file(f); return self.send(200, dict(ok=True, bytes=os.path.getsize(f)))
+            if rest == ['voice'] and meth == 'GET': return self.send(200, voice.status(p))
+            if rest[:1] == ['voice'] and len(rest) == 2:
+                if rest[1].endswith('.wav') and SAFE.match(rest[1]) and meth in ('GET', 'HEAD'): return self.send_file(p.path('work', 'voice', rest[1]))
+                if meth == 'POST' and SAFE.match(rest[1]): return self.send(200, voice.guide(p, rest[1]))
             if rest == ['jobs'] and meth == 'POST':
                 b = self.body(); return self.send(200, job_view(start_job(p, b.get('step'), b.get('args')), 0))
         raise Fail('Nothing here.', 404)
@@ -291,11 +305,19 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_file(f)
 
     def run(self):
+        self.unread = int(self.headers.get('Content-Length') or 0)
         try: self.handle_one()
         except Fail as e: self.send(e.code, dict(error=str(e)))
+        except voice.VoiceError as e: self.send(400, dict(error=str(e)))
         except SystemExit as e: self.send(400, dict(error=str(e)))
         except (BrokenPipeError, ConnectionResetError): pass
         except Exception as e: self.send(500, dict(error='%s: %s' % (type(e).__name__, e)))
+        finally:                               # a body nobody read would be taken for the start of the next request on this connection
+            n, self.unread = self.unread, 0
+            if n > (1 << 20): self.close_connection = True
+            elif n:
+                try: self.rfile.read(n)
+                except OSError: self.close_connection = True
 
     do_GET = do_POST = do_PUT = do_DELETE = do_HEAD = run
 

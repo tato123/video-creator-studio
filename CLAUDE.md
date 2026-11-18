@@ -19,7 +19,15 @@ automatic cut with animated graphics, sound and colour finishing. Read `README.m
   `studiolib.project.current()` and use `P.takes`, `P.edit`, `P.out`, `P.path('work', ...)`. The command line sets
   `STUDIO_PROJECT`, `STUDIO_HOME` and `STUDIO_EDIT` for the scripts it runs. `STUDIO_TAKES`, `STUDIO_OUT` and
   `STUDIO_WORK` override a project's folders for one run.
-- The list of known projects is `.studio/projects.json` (not committed; `STUDIO_REGISTRY` moves it).
+- The list of known projects is `.studio/projects.json` (not committed; `STUDIO_REGISTRY` moves it). Machine-wide
+  settings, including the ElevenLabs API key, are `.studio/settings.json` beside it.
+- **The ElevenLabs key is a secret.** It lives only in `.studio/settings.json` (mode 600) or `ELEVENLABS_API_KEY`. No
+  endpoint returns it (`voice.public()` strips it), nothing logs it, and it never goes into a project folder, a test
+  fixture or a commit. Claude does not ask for it, read that file or type it: Jonathan enters it in the app himself.
+- **Guide audio spends Jonathan's ElevenLabs credits.** Never call the real API from a test or to try something out:
+  tests use `tests/fake_elevenlabs.py` through `ELEVENLABS_BASE_URL`. Anything that could send text must show the
+  character count first, and nothing in the recorder may send at all. Raw answers in `work/voice/raw/` are paid for:
+  do not delete them or change `voice.raw_key()` without saying that every line will be sent again.
 - Media and rebuildable files are never committed: takes, `work/`, `out/`, `recorder.html`, and inside `edit/` the
   `wav/`, `parts*/`, `clips/`, `anim/` folders and `.mov`/`.mp4` files. `edit/plan.json`, `cues.json`, `analysis.json`
   and `align.json` are small and are committed: they are the edit decisions.
@@ -48,6 +56,7 @@ Do not report a change as working until the matching check has run.
 | `studiolib/server.py`, anything in `app/` | `make test-app`; look at the screenshots it writes |
 | the recorder template, `lib.js`, `recorder/build.py` | `make test-recorder`; look at the screenshots it writes |
 | take measurement in `lib.js` (`analyze`) | also `recorder/tests/readout_truth.py` + `readout_check.js` against a project with takes, and compare with the figures in README |
+| `studiolib/voice.py`, anything about guide audio | `make test-py` and `make test-app` (both run against the stand-in API; neither spends credits) |
 | `edit/analyze.py`, `align.py`, `plan.py` | rerun them on `code-mode`; `edit/*.json` must come out unchanged unless the change was meant to alter them (`git diff`) |
 | `edit/cut.py` | re-cut a few lines into a scratch parts folder (`--parts partsX --only b01`) and compare decoded video MD5 with the existing parts: `ffmpeg -v error -i part.mov -map 0:v -f md5 -` |
 | `polish/` | `studio sound` must reproduce `work/polish/voice_B.wav` bit for bit unless the change was meant to alter it |
@@ -82,6 +91,12 @@ Jonathan a short before/after sample to approve before processing a whole video.
   saved value itself changes; `tests/app.e2e.js` checks this.
 - A tool must create the folders it writes into: `analyze` failed on every new project until it made `edit/wav` itself.
   The end-to-end test found it; the Code Mode project never could, because its folders already existed.
+- The server speaks HTTP/1.1 with kept-alive connections, so a request body nobody reads is taken for the start of the next
+  request (the page got a 501 for a plain GET). `Handler.run` now drains whatever a route left unread.
+- A choice made in the page right after another one sees stale React state: picking a voice just after a model used the
+  old model. Decisions that depend on the last change read it from a ref (`want` in `Voice.tsx`), not from state.
+- Two requests for the same line (a second click, the app and a `voice --all` run) would each pay; `fetch_raw` takes a
+  lock file per text and the second request waits for the first one's answer.
 - huggingface.co was unreachable from the cloud session that built this, so alignment uses PocketSphinx, not Whisper.
   Nothing has checked the words actually spoken against the script.
 
@@ -99,10 +114,20 @@ a short pause per item. Never change, add or drop a word: `./studio marks` compa
 - Background additions (neon sign, light bar, shelf, plants: `background/`) are **kept for future videos but must be
   offered, not applied**: his editor may not like them. The layout in `background/design.py` is measured for his room and
   camera position and needs redoing for another setup.
+- For hearing how a line should sound he chose **ElevenLabs with his own fine-tuned voice** first (November 2026). Free
+  local voices (the Mac's system voice, Kokoro, Chatterbox) were discussed as other engines and not built.
 - He likes the pacing and graphics of cut 1; the edit plan for `code-mode` should not change without him asking.
 
 ## Known gaps and ideas
 
+- **Guide audio has only been run against the stand-in API.** The first real request will show whether the timing data,
+  the neighbouring-text fields and capitals for stress behave as written for his voice and model; `voice.py` falls back
+  (asks again without neighbouring text; plays unshaped audio if no timing comes back) rather than waste a paid answer.
+  How it sounds is his to judge. If capitals shout or spell words out, the option is in Guide voice settings.
+- The guide follows the pace saved in the project (Record tab), not a pace changed with `[` `]` inside the recorder.
+- Discussed with Jonathan, not built: a Visuals tab (his own screen recordings, scripted terminal recordings with VHS,
+  Playwright-driven VS Code or browser captures, reusable graphics), and an MCP server plus a Claude Code skill so Claude
+  Code can generate visuals into a project, with a "Generate with Claude" button in the app.
 - Graphics (`projects/code-mode/graphics/`) are specific to that video. The shared look (palette, terminal window, tags) in
   `frames_build.py` could become a studio library.
 - Graphics need the Inter font installed; JetBrains Mono comes from `node_modules`.
