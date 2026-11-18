@@ -59,18 +59,5 @@
    ],
    "label": "always 21 degrees: it's a demo"
   }
- ],
- "serve": [
-  {
-   "from": 0.55,
-   "to": 1.0,
-   "box": [
-    436,
-    1069,
-    763,
-    190
-   ],
-   "label": "serve \u00b7 provide \u00b7 launch"
-  }
  ]
 }
