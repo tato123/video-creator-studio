@@ -54,13 +54,15 @@ def card(line, frames, path):
     d.text((60, 1000), 'placeholder card · graphic not designed yet', font=font(26), fill=(102, 112, 128)); png = path + '.png'; im.save(png)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-loop', '1', '-framerate', str(FPS), '-i', png, '-frames:v', str(frames), '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_range', 'tv', path], check=True)
 
-parts, i, cam_parts = [], 0, 0
+parts, i, cam_parts, tail_at, tail_lead = [], 0, 0, 0, False
 while i < len(slots):
     line, cue, frames = slots[i]; part = os.path.join(tmp, '%02d.mov' % len(parts))
     if cue is None: card(line, frames, part); i += 1
     elif isinstance(cue, tuple):                        # his own take; the last one before the editor runs on a little for the cross-fade
         last = i + 1 < len(slots) and not isinstance(slots[i + 1][1], tuple); n = frames + (FADE // 2 if last else 0)
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', '%.3f' % cue[2], '-i', cue[1], '-an', '-vf', 'fps=%d,scale=1920:1080:flags=lanczos,tpad=stop_mode=clone:stop=-1,trim=end_frame=%d,format=yuv420p' % (FPS, n), '-c:v', 'libx264', '-crf', '16', '-colorspace', 'bt709', '-color_range', 'tv', part], check=True); i += 1
+        first = cam_parts and i > 0 and not isinstance(slots[i - 1][1], tuple); lead = FADE // 2 / FPS if first and cue[2] >= FADE // 2 / FPS else 0          # a closing take starts a little early, for the fade in
+        if first: tail_at, tail_lead = len(parts), bool(lead); n += FADE // 2 if lead else 0
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', '%.3f' % (cue[2] - lead), '-i', cue[1], '-an', '-vf', 'fps=%d,scale=1920:1080:flags=lanczos,tpad=stop_mode=clone:stop=-1,trim=end_frame=%d,format=yuv420p' % (FPS, n), '-c:v', 'libx264', '-crf', '16', '-colorspace', 'bt709', '-color_range', 'tv', part], check=True); i += 1
         if last: cam_parts = len(parts) + 1
     else:                                               # a run of coding lines: one assemble call, each cue fitted to its line
         fit = {}
@@ -73,7 +75,14 @@ def join(items, name):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', o], check=True); return o
 if cam_parts:                                           # camera opening, then a cross-fade centred on the cut so the sound stays in step
     A, B = join(parts[:cam_parts], 'A'), join(parts[cam_parts:], 'B'); na = sum(s[2] for s in slots[:cam_parts]); X = os.path.join(tmp, 'X.mov')
-    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', A, '-i', B, '-filter_complex', '[1:v]tpad=start_mode=clone:start=%d[b];[0:v][b]xfade=transition=fade:duration=%.4f:offset=%.4f,format=yuv420p' % (FADE // 2, FADE / FPS, (na - FADE // 2) / FPS), '-c:v', 'libx264', '-crf', '16', '-colorspace', 'bt709', '-color_range', 'tv', X], check=True); parts = [X]
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', A, '-i', B, '-filter_complex', '[1:v]tpad=start_mode=clone:start=%d[b];[0:v][b]xfade=transition=fade:duration=%.4f:offset=%.4f,format=yuv420p' % (FADE // 2, FADE / FPS, (na - FADE // 2) / FPS), '-c:v', 'libx264', '-crf', '16', '-colorspace', 'bt709', '-color_range', 'tv', X], check=True)
+    if tail_at and tail_lead:                           # and the same into the closing takes
+        Bm, C = join(parts[cam_parts:tail_at], 'Bm'), join(parts[tail_at:], 'C'); nm = sum(s[2] for s in slots if not isinstance(s[1], tuple))          # everything between the opening and closing takes; X1, X2 = os.path.join(tmp, 'X1.mov'), os.path.join(tmp, 'X2.mov')
+        X1, X2 = os.path.join(tmp, 'X1.mov'), os.path.join(tmp, 'X2.mov')
+        enc = ['-c:v', 'libx264', '-crf', '16', '-colorspace', 'bt709', '-color_range', 'tv']
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', A, '-i', Bm, '-filter_complex', '[1:v]tpad=start_mode=clone:start=%d[b];[0:v][b]xfade=transition=fade:duration=%.4f:offset=%.4f,format=yuv420p' % (FADE // 2, FADE / FPS, (na - FADE // 2) / FPS), *enc, X1], check=True)
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', X1, '-i', C, '-filter_complex', '[0:v]tpad=stop_mode=clone:stop=%d[a];[a][1:v]xfade=transition=fade:duration=%.4f:offset=%.4f,format=yuv420p' % (FADE // 2, FADE / FPS, (na + nm - FADE // 2) / FPS), *enc, X2], check=True); X = X2
+    parts = [X]
 with open(os.path.join(tmp, 'all.txt'), 'w') as fh: fh.write(''.join("file '%s'\n" % x for x in parts))
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', os.path.join(tmp, 'all.txt'), '-i', os.path.join(tmp, 'voice.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-shortest', '-movflags', '+faststart', out], check=True)
 print('%d lines, %d frames of picture, %.1f s of voice -> %s' % (len(slots), sum(s[2] for s in slots), len(audio) / RATE, out))
