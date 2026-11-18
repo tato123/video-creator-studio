@@ -19,6 +19,7 @@
      { "cue": "name" }                                  everything after belongs to this cue (a line of the script)
      { "open": "src/agent.ts" }                         open a file from the workspace
      { "type": "text\n", "cps": 45, "per": 2 }          type into the editor: cps characters a second on screen, a frame every `per` characters
+     { "type": "text\n", "by": "line", "each": 0.4 }   or a whole line at a time, each shown for `each` seconds before the next
      { "hold": 1.2 }                                    show the current picture this much longer
      { "suggest": true, "hold": 1.4 }                   open IntelliSense at the cursor, hold, close it
      { "hover": "layerHttp", "hold": 1.6 }              rest the mouse on the first place this text shows in the editor
@@ -59,6 +60,11 @@ const CSS = '.notifications-toasts,.notification-toast-container,.monaco-editor 
       await page.waitForSelector('.monaco-editor .view-lines', { timeout: 30000 }); await sleep(st.settle ? st.settle * 1000 : 2500); await page.click('.monaco-editor .view-lines'); await sleep(300); await shot(0.4);
     } else if (st.type !== undefined) {
       const per = st.per || 2, cps = st.cps || 45, text = st.type;
+      if (st.by === 'line') {                              // a whole line at a time, the way quick explainers show code: `each` seconds a line
+        const lines = text.split('\n');
+        for (let k = 0; k < lines.length; k++) { if (lines[k]) await page.keyboard.insertText(lines[k]); if (k < lines.length - 1) await page.keyboard.press('Enter'); await sleep(60); if (lines[k]) await shot(st.each || 0.4); }
+        if (st.hold) hold(st.hold); continue;
+      }
       for (let i = 0; i < text.length;) {
         let j = Math.min(text.length, i + per); if (text[i] === '\n') j = i + 1; else { const nl = text.indexOf('\n', i); if (nl >= 0 && nl < j) j = nl; }      // a line break is its own beat
         const chunk = text.slice(i, j);

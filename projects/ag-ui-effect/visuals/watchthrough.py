@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""A watch-through of the whole script with the guide voice: every line's guide in order, the coding session re-timed so
+each cue lasts as long as its line, and a plain card for lines whose graphic is not designed yet.
+
+    python3 watchthrough.py <guides folder> <filmed session folder> <out.mp4>      (run from the repository root)
+"""
+import array, json, os, subprocess, sys, tempfile, wave
+from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, '.')
+from studiolib import project, script
+
+GAP, FPS, RATE = 0.3, 30, 44100
+CARDS = {'b01-p1': 'Agents think in streams.\nFront ends get one response.', 'b01-p2': 'AG-UI\n+ Effect 4.1.3', 'b02-p1': 'AG-UI\nAgent–User Interaction protocol\nopen · event-based',
+         'b02-p2': 'MCP    agent → tools\nA2A    agent → agent\nAG-UI  agent → human', 'b02-p3': 'RUN_STARTED\nTEXT_MESSAGE_CONTENT\nTOOL_CALL_START\nTOOL_CALL_RESULT\nRUN_FINISHED',
+         'b03-p1': 'effect/ai  (experimental)\nAgUiSchema · AgUi · AgUiServer', 'b06-p1': 'One agent.\nReact · terminal · Slack', 'b06-p2': 'Experimental.\nYour agents just learned to talk to people.'}
+guides, session, out = sys.argv[1:4]; here = os.path.dirname(os.path.abspath(__file__)); p = project.load(os.path.dirname(here)); data = script.build(p)[0]; tmp = tempfile.mkdtemp(prefix='watch-')
+font = lambda size, mono=False: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s-Bold.ttf' % ('Mono' if mono else ''), size)
+
+audio = array.array('h'); slots = []                    # (line id, cue or None, frames)
+for b in data['beats']:
+    for x in b['pieces']:
+        with wave.open(os.path.join(guides, x['id'] + '.wav')) as w: seg = array.array('h'); seg.frombytes(w.readframes(w.getnframes()))
+        start = len(audio) / RATE; audio.extend(seg); audio.extend(array.array('h', bytes(2 * int(GAP * RATE)))); end = len(audio) / RATE
+        slots.append((x['id'], x['frame'].split(':', 1)[1] if x['frame'].startswith('coding:') else None, round(end * FPS) - round(start * FPS)))
+with wave.open(os.path.join(tmp, 'voice.wav'), 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(audio.tobytes())
+
+def card(line, frames, path):
+    im = Image.new('RGB', (1920, 1080), (14, 16, 20)); d = ImageDraw.Draw(im); text = CARDS.get(line, line); mono = '→' in text or '_' in text; f = font(64 if mono else 84, mono)
+    box = d.multiline_textbbox((0, 0), text, font=f, spacing=28); d.multiline_text(((1920 - box[2]) / 2, (1080 - box[3]) / 2), text, font=f, fill=(233, 235, 239), spacing=28, align='left' if mono else 'center')
+    d.text((60, 1000), 'placeholder card · graphic not designed yet', font=font(26), fill=(102, 112, 128)); png = path + '.png'; im.save(png)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-loop', '1', '-framerate', str(FPS), '-i', png, '-frames:v', str(frames), '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_range', 'tv', path], check=True)
+
+parts, i = [], 0
+while i < len(slots):
+    line, cue, frames = slots[i]; part = os.path.join(tmp, '%02d.mov' % len(parts))
+    if cue is None: card(line, frames, part); i += 1
+    else:                                               # a run of coding lines: one assemble call, each cue fitted to its line
+        fit = {}
+        while i < len(slots) and slots[i][1]: fit[slots[i][1]] = slots[i][2] / FPS; i += 1
+        json.dump(fit, open(os.path.join(tmp, 'fit.json'), 'w'))
+        subprocess.run([sys.executable, 'visuals/assemble.py', session, '--views', os.path.join(here, 'coding.views.json'), '--fit', os.path.join(tmp, 'fit.json'), '--even', '--out', part], check=True, stdout=subprocess.DEVNULL)
+    parts.append(part)
+with open(os.path.join(tmp, 'all.txt'), 'w') as fh: fh.write(''.join("file '%s'\n" % x for x in parts))
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', os.path.join(tmp, 'all.txt'), '-i', os.path.join(tmp, 'voice.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-shortest', '-movflags', '+faststart', out], check=True)
+print('%d lines, %d frames of picture, %.1f s of voice -> %s' % (len(slots), sum(s[2] for s in slots), len(audio) / RATE, out))
+for l, c, f in slots: print('  %-7s %-12s %5.1f s' % (l, c or 'card', f / FPS))

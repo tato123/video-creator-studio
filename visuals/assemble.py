@@ -12,10 +12,14 @@ durations.json  { "cue": seconds }     stretch or squeeze a cue to this length, 
 import argparse, json, os, subprocess, sys, tempfile
 
 
+EVEN = False
+
+
 def fit(frames, want):
     """New durations for one cue's frames so they total `want` seconds."""
     have = sum(f['dur'] for f in frames)
     if want is None or abs(want - have) < 0.02: return [f['dur'] for f in frames]
+    if EVEN: return [f['dur'] * want / have for f in frames]          # --even: everything in the cue scales together, so lines of code arrive through the whole voice-over line
     holds = [i for i, f in enumerate(frames) if f['dur'] > 0.5]; slack = sum(frames[i]['dur'] - 0.5 for i in holds); d = [f['dur'] for f in frames]
     if want > have:                                              # longer: holds grow (or the last picture, if there are none)
         if holds:
@@ -30,8 +34,8 @@ def fit(frames, want):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('session'); ap.add_argument('--out', required=True); ap.add_argument('--views'); ap.add_argument('--fit'); ap.add_argument('--fps', type=int, default=30); ap.add_argument('--size', default='1920x1080'); ap.add_argument('--crf', default='16')
-    a = ap.parse_args(); t = json.load(open(os.path.join(a.session, 'timeline.json'))); W, H = [int(v) for v in a.size.split('x')]; k = t['size'][0] / W
+    ap = argparse.ArgumentParser(); ap.add_argument('session'); ap.add_argument('--out', required=True); ap.add_argument('--views'); ap.add_argument('--fit'); ap.add_argument('--fps', type=int, default=30); ap.add_argument('--size', default='1920x1080'); ap.add_argument('--crf', default='16'); ap.add_argument('--even', action='store_true')
+    a = ap.parse_args(); global EVEN; EVEN = a.even; t = json.load(open(os.path.join(a.session, 'timeline.json'))); W, H = [int(v) for v in a.size.split('x')]; k = t['size'][0] / W
     views = json.load(open(a.views)) if a.views else {}; want = json.load(open(a.fit)) if a.fit else {}
     cues = []
     for f in t['frames']:

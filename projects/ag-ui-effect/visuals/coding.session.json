@@ -22,32 +22,32 @@
   },
   {
    "type": "import { AnthropicClient, AnthropicLanguageModel } from \"@effect/ai-anthropic\"\nimport { NodeHttpServer, NodeRuntime } from \"@effect/platform-node\"\nimport { Config, Effect, Layer, Schema } from \"effect\"\nimport { AgUiServer, Tool, Toolkit } from \"effect/ai\"\nimport { FetchHttpClient, HttpRouter } from \"effect/http\"\nimport { createServer } from \"node:http\"\n\n",
-   "cps": 150,
-   "per": 5,
-   "hold": 0.5
+   "hold": 0.5,
+   "by": "line",
+   "each": 0.4
   },
   {
    "type": "const GetWeather = Tool.make(\"GetWeather\", {\n  description: \"Current weather for a city\",\n  parameters: Schema.Struct({ city: Schema.String }),\n  success: Schema.Struct({ city: Schema.String, celsius: Schema.Number })\n})\n\n",
-   "cps": 55,
-   "per": 2,
-   "hold": 0.7
+   "hold": 0.7,
+   "by": "line",
+   "each": 0.4
   },
   {
    "cue": "toolkit"
   },
   {
    "type": "const Tools = Toolkit.make(GetWeather)\n\nconst ToolsLive = Tools.toLayer({\n  GetWeather: ({ city }) => Effect.succeed({ city, celsius: 21 })\n})\n\n",
-   "cps": 60,
-   "per": 2,
-   "hold": 0.7
+   "hold": 0.7,
+   "by": "line",
+   "each": 0.4
   },
   {
    "cue": "agent"
   },
   {
    "type": "const Agent = AgUiServer.",
-   "cps": 40,
-   "per": 1
+   "by": "line",
+   "each": 0.4
   },
   {
    "suggest": true,
@@ -55,9 +55,9 @@
   },
   {
    "type": "layerHttp({\n  path: \"/agent\",\n  agent: AgUiServer.agent({\n    toolkit: Tools,\n    system: \"You are a terse weather bot.\",\n    maxSteps: 5\n  })\n})\n\n",
-   "cps": 45,
-   "per": 2,
-   "hold": 0.4
+   "hold": 0.4,
+   "by": "line",
+   "each": 0.4
   },
   {
    "cue": "agent-hover"
@@ -71,18 +71,18 @@
   },
   {
    "type": "const Claude = AnthropicLanguageModel.layer({ model: \"claude-sonnet-5-5\" }).pipe(\n  Layer.provide(AnthropicClient.layerConfig({ apiKey: Config.Redacted(\"ANTHROPIC_API_KEY\") })),\n  Layer.provide(FetchHttpClient.layer)\n)\n\n",
-   "cps": 70,
-   "per": 2,
-   "hold": 0.6
+   "hold": 0.6,
+   "by": "line",
+   "each": 0.4
   },
   {
    "cue": "serve"
   },
   {
    "type": "HttpRouter.serve(Agent).pipe(\n  Layer.provide([ToolsLive, Claude]),\n  Layer.provide(NodeHttpServer.layer(createServer, { port: 3000 })),\n  Layer.launch,\n  NodeRuntime.runMain\n)\n",
-   "cps": 60,
-   "per": 2,
-   "hold": 1.2
+   "hold": 1.2,
+   "by": "line",
+   "each": 0.4
   },
   {
    "cue": "run"
