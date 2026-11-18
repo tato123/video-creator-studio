@@ -34,7 +34,7 @@ def fit(frames, want):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('session'); ap.add_argument('--out', required=True); ap.add_argument('--views'); ap.add_argument('--fit'); ap.add_argument('--fps', type=int, default=30); ap.add_argument('--size', default='1920x1080'); ap.add_argument('--crf', default='16'); ap.add_argument('--even', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('session'); ap.add_argument('--out', required=True); ap.add_argument('--views'); ap.add_argument('--fit'); ap.add_argument('--fps', type=int, default=30); ap.add_argument('--size', default='1920x1080'); ap.add_argument('--crf', default='16'); ap.add_argument('--even', action='store_true'); ap.add_argument('--only-fitted', action='store_true', help='leave out cues that --fit does not name')
     a = ap.parse_args(); global EVEN; EVEN = a.even; t = json.load(open(os.path.join(a.session, 'timeline.json'))); W, H = [int(v) for v in a.size.split('x')]; k = t['size'][0] / W
     views = json.load(open(a.views)) if a.views else {}; want = json.load(open(a.fit)) if a.fit else {}
     cues = []
@@ -43,6 +43,7 @@ def main():
         cues[-1][1].append(f)
     tmp = tempfile.mkdtemp(prefix='assemble-'); parts = []
     for n, (cue, frames) in enumerate(cues):
+        if a.only_fitted and cue not in want: continue
         durs = fit(frames, want.get(cue)); lst = os.path.join(tmp, '%03d.txt' % n); part = os.path.join(tmp, '%03d.mov' % n); total = sum(durs); count = max(1, round(total * a.fps))
         with open(lst, 'w') as fh:
             fh.write('ffconcat version 1.0\n')
