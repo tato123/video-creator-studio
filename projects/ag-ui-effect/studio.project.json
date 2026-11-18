@@ -31,5 +31,12 @@
     "server-sent": 3,
     "event-based": 3,
     "twenty-one": 3
+  },
+  "guide_spoken": {
+    "AG-UI": "A.G. U.I.",
+    "AgUi": "A.G. U.I.",
+    "AgUiSchema": "A.G. U.I. schema",
+    "AgUiServer": "A.G. U.I. server",
+    "AgUiServer.agent": "A.G. U.I. server dot agent"
   }
 }

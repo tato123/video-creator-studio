@@ -93,6 +93,9 @@ guides* does the rest of the script in one run and joins everything into `out/ta
 - **Which door.** ElevenLabs has two endpoints with the same answer shape: Text to Speech (models up to v3) and Text to
   Dialogue (v3, v4 and later). Eleven v4 is asked through Text to Dialogue first; if either refuses, which costs nothing,
   the other is tried.
+- **Words it misreads.** `studio.project.json` has `spoken` (how a token is said, also used to line words up with the
+  sound) and `guide_spoken` (overrides for the guide voice only). If the voice runs letters together, try other spellings
+  there: `"AG-UI": "A.G. U.I."`, or by sound, `"ay jee you eye"`. A changed spelling sends that line again.
 - **What it costs.** A line's characters, once. Listening again, changing a pause length or changing the pace is free. A
   line is sent again only if its words, the voice or the model change, or if different words are bold while capitals are
   on. The page shows the character count before anything is sent, and the account's usage where the key allows reading it.

@@ -98,7 +98,7 @@ def usage():
 # ------------------------------------------------------------------ what is sent
 def sent_tokens(piece, cfg, caps):
     """One piece of text per script word: as it should be read out, in capitals when it is to be leaned on."""
-    said = cfg.get('spoken') or {}; out = []
+    said = dict(cfg.get('spoken') or {}, **(cfg.get('guide_spoken') or {})); out = []      # guide_spoken: spellings for the voice only, when it misreads what the aligner needs
     for ph in piece['phr']:
         for w, _, stressed in ph['w']:
             bare = syllables.bare(w); t = w.replace(bare, said[bare], 1) if bare in said else w
