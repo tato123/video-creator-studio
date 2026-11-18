@@ -1,0 +1,18 @@
+# media and things the studio can rebuild
+takes/
+work/
+out/
+recorder.html
+edit/wav/
+edit/parts*/
+edit/clips/
+edit/anim/
+edit/stills/
+edit/*.mov
+edit/*.mp4
+graphics/html/
+graphics/out/
+__pycache__/
+demo/node_modules/
+demo/package-lock.json
+visuals/out/

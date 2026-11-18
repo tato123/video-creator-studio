@@ -1,0 +1,90 @@
+{
+ "workbench.colorTheme": "Default Dark Modern",
+ "workbench.startupEditor": "none",
+ "workbench.tips.enabled": false,
+ "editor.fontSize": 20,
+ "editor.lineHeight": 31,
+ "editor.minimap.enabled": false,
+ "editor.renderWhitespace": "none",
+ "editor.cursorBlinking": "solid",
+ "editor.autoClosingBrackets": "never",
+ "editor.autoClosingQuotes": "never",
+ "editor.autoSurround": "never",
+ "editor.formatOnType": false,
+ "editor.autoIndent": "none",
+ "editor.acceptSuggestionOnEnter": "off",
+ "editor.inlayHints.enabled": "off",
+ "editor.stickyScroll.enabled": false,
+ "breadcrumbs.enabled": false,
+ "terminal.integrated.fontSize": 18,
+ "terminal.integrated.cursorBlinking": false,
+ "security.workspace.trust.enabled": false,
+ "telemetry.telemetryLevel": "off",
+ "window.commandCenter": false,
+ "workbench.layoutControl.enabled": false,
+ "chat.commandCenter.enabled": false,
+ "workbench.secondarySideBar.defaultVisibility": "hidden",
+ "extensions.ignoreRecommendations": true,
+ "update.showReleaseNotes": false,
+ "git.enabled": false,
+ "files.autoSave": "afterDelay",
+ "files.autoSaveDelay": 300,
+ "explorer.compactFolders": false,
+ "workbench.editor.empty.hint": "hidden",
+ "editor.quickSuggestions": {
+  "other": "off",
+  "comments": "off",
+  "strings": "off"
+ },
+ "editor.suggestOnTriggerCharacters": false,
+ "editor.parameterHints.enabled": false,
+ "editor.acceptSuggestionOnCommitCharacter": false,
+ "editor.wordBasedSuggestions": "off",
+ "editor.hover.delay": 250,
+ "editor.codeLens": false,
+ "editor.lightbulb.enabled": "off",
+ "editor.occurrencesHighlight": "off",
+ "editor.selectionHighlight": false,
+ "editor.padding.top": 14,
+ "editor.scrollBeyondLastLine": false,
+ "terminal.integrated.gpuAcceleration": "off",
+ "terminal.integrated.shellIntegration.enabled": false,
+ "terminal.integrated.lineHeight": 1.25,
+ "terminal.integrated.enablePersistentSessions": false,
+ "terminal.integrated.initialHint": false,
+ "workbench.panel.defaultLocation": "bottom",
+ "workbench.activityBar.location": "default",
+ "window.menuBarVisibility": "compact",
+ "scm.showActionButton": false,
+ "outline.icons": false,
+ "files.exclude": {
+  "**/.vscode": true,
+  "**/package-lock.json": true
+ },
+ "terminal.integrated.profiles.linux": {
+  "film": {
+   "path": "/bin/bash",
+   "args": [
+    "--norc",
+    "--noprofile"
+   ],
+   "env": {
+    "PS1": "\\[\\e[38;5;81m\\]agui-effect\\[\\e[0m\\] \\[\\e[38;5;245m\\]$\\[\\e[0m\\] "
+   }
+  }
+ },
+ "terminal.integrated.defaultProfile.linux": "film",
+ "terminal.integrated.profiles.osx": {
+  "film": {
+   "path": "/bin/bash",
+   "args": [
+    "--norc",
+    "--noprofile"
+   ],
+   "env": {
+    "PS1": "\\[\\e[38;5;81m\\]agui-effect\\[\\e[0m\\] \\[\\e[38;5;245m\\]$\\[\\e[0m\\] "
+   }
+  }
+ },
+ "terminal.integrated.defaultProfile.osx": "film"
+}

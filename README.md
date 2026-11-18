@@ -60,7 +60,8 @@ run from inside a project folder uses that project.
 | `edit/` | The edit plan and the cutter's working files |
 | `out/` | Finished videos |
 
-`projects/code-mode/` is the first project, kept in this repository as the worked example. Its takes and finished cuts
+`projects/code-mode/` is the first project, kept in this repository as the worked example. `projects/ag-ui-effect/` is
+the second: an all voice-over explainer whose main visual is a filmed coding session (`demo/` is the real code it types). Its takes and finished cuts
 live outside the repository, in `~/Movies/code_mode/takes`.
 
 ## From script to video
@@ -125,6 +126,7 @@ studio            the command line; `./studio app` starts the app
 recorder/         recorder template, lib.js (pace and take measurement), tests
 edit/             analyze, align, plan, render (films graphics), cut
 polish/           voice clean-up (lab, voice, full) and colour looks (grade)
+visuals/          experimental: film a scripted coding session in a real editor (VS Code in a browser), re-timeable to the voice; see visuals/README.md
 background/       experiments: cut the speaker out and add things behind him (matte, design, layers, comp)
 projects/         projects that live in this repository
 tests/            unit tests, app.e2e.js (the end-to-end test of the app) and fake_elevenlabs.py, a stand-in for the ElevenLabs API

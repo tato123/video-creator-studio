@@ -57,6 +57,7 @@ Do not report a change as working until the matching check has run.
 | the recorder template, `lib.js`, `recorder/build.py` | `make test-recorder`; look at the screenshots it writes |
 | take measurement in `lib.js` (`analyze`) | also `recorder/tests/readout_truth.py` + `readout_check.js` against a project with takes, and compare with the figures in README |
 | `studiolib/voice.py`, anything about guide audio | `make test-py` and `make test-app` (both run against the stand-in API; neither spends credits) |
+| `visuals/` | film `projects/ag-ui-effect/visuals/coding.session.json` again (needs code-server running, see `visuals/README.md`); the run must end with editor problems "0 0" and RUN_FINISHED on screen; then `assemble.py --fit` must give exactly the length asked |
 | `edit/analyze.py`, `align.py`, `plan.py` | rerun them on `code-mode`; `edit/*.json` must come out unchanged unless the change was meant to alter them (`git diff`) |
 | `edit/cut.py` | re-cut a few lines into a scratch parts folder (`--parts partsX --only b01`) and compare decoded video MD5 with the existing parts: `ffmpeg -v error -i part.mov -map 0:v -f md5 -` |
 | `polish/` | `studio sound` must reproduce `work/polish/voice_B.wav` bit for bit unless the change was meant to alter it |
@@ -128,6 +129,10 @@ a short pause per item. Never change, add or drop a word: `./studio marks` compa
   (asks again without neighbouring text; plays unshaped audio if no timing comes back) rather than waste a paid answer.
   How it sounds is his to judge. If capitals shout or spell words out, the option is in Guide voice settings.
 - The guide follows the pace saved in the project (Record tab), not a pace changed with `[` `]` inside the recorder.
+- `visuals/` (scripted coding sessions in a real editor) is a prototype driven from the command line. To finish it: a step
+  in the app, `durations.json` computed from the takes so each cue lasts as long as its voice-over line, and the cutter
+  laying the assembled clips under the lines whose `frame` is `coding:<cue>`. A stand-in for a model's reply must be
+  declared wherever it is used; never present stand-in output as a real model's.
 - Discussed with Jonathan, not built: a Visuals tab (his own screen recordings, scripted terminal recordings with VHS,
   Playwright-driven VS Code or browser captures, reusable graphics), and an MCP server plus a Claude Code skill so Claude
   Code can generate visuals into a project, with a "Generate with Claude" button in the app.

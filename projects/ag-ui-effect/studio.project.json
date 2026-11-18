@@ -1,0 +1,35 @@
+{
+  "studio_project": 1,
+  "name": "ag-ui-effect",
+  "title": "AG-UI meets Effect",
+  "source": "https://docs.ag-ui.com/introduction",
+  "spoken": {
+    "AG-UI": "A G U I",
+    "A2A": "A two A",
+    "MCP": "M C P",
+    "4.1.3": "four point one point three",
+    "effect/ai": "effect slash A I",
+    "AgUiSchema": "A G U I schema",
+    "AgUi": "A G U I",
+    "AgUiServer": "A G U I server",
+    "AgUiServer.agent": "A G U I server dot agent",
+    "layerHttp": "layer H T T P",
+    "HTTP": "H T T P"
+  },
+  "syllables": {
+    "AG-UI": 4,
+    "A2A": 3,
+    "MCP": 3,
+    "4.1.3": 5,
+    "effect/ai": 5,
+    "AgUiSchema": 6,
+    "AgUi": 4,
+    "AgUiServer": 6,
+    "AgUiServer.agent": 9,
+    "layerHttp": 6,
+    "HTTP": 4,
+    "server-sent": 3,
+    "event-based": 3,
+    "twenty-one": 3
+  }
+}

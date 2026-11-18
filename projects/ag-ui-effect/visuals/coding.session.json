@@ -1,0 +1,110 @@
+{
+ "workspace": "../demo",
+ "film_as": "agui-effect",
+ "blank": [
+  "src/agent.ts"
+ ],
+ "env": {
+  "NODE_OPTIONS": "--import ${session}/standin-anthropic.mjs",
+  "ANTHROPIC_API_KEY": "stand-in"
+ },
+ "size": [
+  1920,
+  1080
+ ],
+ "steps": [
+  {
+   "cue": "tool"
+  },
+  {
+   "open": "src/agent.ts",
+   "hold": 0.5
+  },
+  {
+   "type": "import { AnthropicClient, AnthropicLanguageModel } from \"@effect/ai-anthropic\"\nimport { NodeHttpServer, NodeRuntime } from \"@effect/platform-node\"\nimport { Config, Effect, Layer, Schema } from \"effect\"\nimport { AgUiServer, Tool, Toolkit } from \"effect/ai\"\nimport { FetchHttpClient, HttpRouter } from \"effect/http\"\nimport { createServer } from \"node:http\"\n\n",
+   "cps": 150,
+   "per": 5,
+   "hold": 0.5
+  },
+  {
+   "type": "const GetWeather = Tool.make(\"GetWeather\", {\n  description: \"Current weather for a city\",\n  parameters: Schema.Struct({ city: Schema.String }),\n  success: Schema.Struct({ city: Schema.String, celsius: Schema.Number })\n})\n\n",
+   "cps": 55,
+   "per": 2,
+   "hold": 0.7
+  },
+  {
+   "cue": "toolkit"
+  },
+  {
+   "type": "const Tools = Toolkit.make(GetWeather)\n\nconst ToolsLive = Tools.toLayer({\n  GetWeather: ({ city }) => Effect.succeed({ city, celsius: 21 })\n})\n\n",
+   "cps": 60,
+   "per": 2,
+   "hold": 0.7
+  },
+  {
+   "cue": "agent"
+  },
+  {
+   "type": "const Agent = AgUiServer.",
+   "cps": 40,
+   "per": 1
+  },
+  {
+   "suggest": true,
+   "hold": 1.8
+  },
+  {
+   "type": "layerHttp({\n  path: \"/agent\",\n  agent: AgUiServer.agent({\n    toolkit: Tools,\n    system: \"You are a terse weather bot.\",\n    maxSteps: 5\n  })\n})\n\n",
+   "cps": 45,
+   "per": 2,
+   "hold": 0.4
+  },
+  {
+   "cue": "agent-hover"
+  },
+  {
+   "hover": "layerHttp",
+   "hold": 2.2
+  },
+  {
+   "cue": "model"
+  },
+  {
+   "type": "const Claude = AnthropicLanguageModel.layer({ model: \"claude-sonnet-5-5\" }).pipe(\n  Layer.provide(AnthropicClient.layerConfig({ apiKey: Config.Redacted(\"ANTHROPIC_API_KEY\") })),\n  Layer.provide(FetchHttpClient.layer)\n)\n\n",
+   "cps": 70,
+   "per": 2,
+   "hold": 0.6
+  },
+  {
+   "cue": "serve"
+  },
+  {
+   "type": "HttpRouter.serve(Agent).pipe(\n  Layer.provide([ToolsLive, Claude]),\n  Layer.provide(NodeHttpServer.layer(createServer, { port: 3000 })),\n  Layer.launch,\n  NodeRuntime.runMain\n)\n",
+   "cps": 60,
+   "per": 2,
+   "hold": 1.2
+  },
+  {
+   "cue": "run"
+  },
+  {
+   "terminal": "npx tsx src/agent.ts",
+   "until": "Listening on",
+   "cps": 28,
+   "hold": 0.9,
+   "port": 3000
+  },
+  {
+   "cue": "stream"
+  },
+  {
+   "split": true
+  },
+  {
+   "terminal": "curl -N localhost:3000/agent --json @run.json",
+   "until": "RUN_FINISHED",
+   "cps": 34,
+   "hold": 2.5
+  }
+ ]
+}
