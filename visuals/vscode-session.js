@@ -13,6 +13,8 @@
      workspace   the real project, relative to the session file. It is never typed into: a copy is made in the output folder
                  (named film_as, which is what the editor's side bar shows), with the files in `blank` emptied so they can
                  be typed from nothing. node_modules is linked, not copied: run `npm install` in the project first.
+     modules     "copy" copies node_modules instead of linking it. Needed when the session runs `npm install` on screen:
+                 npm replaces a linked node_modules and prints the full path of the copy while it does.
      env         variables for the editor's terminals; ${session} is the session file's folder. Leave out to use what the
                  editor was started with (for example a real ANTHROPIC_API_KEY set in your own shell).
    steps, in order:
@@ -36,7 +38,7 @@ const [W, H] = S.size || [1920, 1080], sleep = (ms) => new Promise((r) => setTim
 function prepare() {                                   // a fresh copy of the project to film in
   const src = path.resolve(here, arg('workspace', S.workspace)), dst = path.join(out, 'workspace', S.film_as || path.basename(src));
   if (!fs.existsSync(path.join(src, 'node_modules'))) throw new Error('run "npm install" in ' + src + ' first: the editor needs the packages to type-check');
-  fs.cpSync(src, dst, { recursive: true, filter: (p) => !/(^|\/)(node_modules|\.vscode|package-lock\.json)$/.test(p) }); fs.symlinkSync(path.join(src, 'node_modules'), path.join(dst, 'node_modules'));
+  fs.cpSync(src, dst, { recursive: true, filter: (p) => !/(^|\/)(node_modules|\.vscode|package-lock\.json)$/.test(p) }); if (S.modules === 'copy') fs.cpSync(path.join(src, 'node_modules'), path.join(dst, 'node_modules'), { recursive: true, verbatimSymlinks: true }); else fs.symlinkSync(path.join(src, 'node_modules'), path.join(dst, 'node_modules'));
   for (const f of S.blank || []) fs.writeFileSync(path.join(dst, f), '');
   if (S.env) { const env = {}; for (const k in S.env) env[k] = S.env[k].replace('${session}', here); fs.mkdirSync(path.join(dst, '.vscode')); fs.writeFileSync(path.join(dst, '.vscode', 'settings.json'), JSON.stringify({ 'terminal.integrated.env.linux': env, 'terminal.integrated.env.osx': env })); }
   return dst;

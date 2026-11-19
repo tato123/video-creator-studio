@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, ago, clock, Job, size } from './api';
+import { Link } from 'react-router-dom';
+import { api, ago, clock, Detail, Job, size, WordsStatus } from './api';
 import type { TabProps } from './Project';
 
 /** Follows one running tool: polls its log until it ends, then tells the page to look at the project again. */
@@ -102,6 +103,36 @@ export function RecordTab({ d, set, reload }: TabProps) {
   );
 }
 
+/** The words actually said, with their times, from ElevenLabs speech-to-text. Nothing is sent until the button is pressed, and the button says how much. */
+export function WordsPanel({ d, run, busy }: { d: Detail; run: (step: string, args?: Record<string, unknown>) => unknown; busy: boolean }) {
+  const [from, setFrom] = useState('');
+  const [st, setSt] = useState<WordsStatus | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { api.words(d.name, from).then((x) => { setSt(x); setError(''); }, (e) => setError((e as Error).message)); }, [d, from]);
+  const files = d.outputs.filter((o) => (o.audio || o.video) && o.name !== 'talk-track.wav');
+  const len = st?.seconds != null ? clock(st.seconds) : '';
+  const send = () => {
+    if (!st?.paid && !window.confirm('Send ' + len + ' of audio to ElevenLabs speech-to-text?\n\n' + st?.source + '\n\nElevenLabs bills this by length of audio. The answer is kept, so the same file is never sent twice.')) return;
+    run('words', from ? { from } : {});
+  };
+  return (
+    <div className="panel" data-panel="words">
+      <div className="bar2">
+        <div className="grow"><h3>The words you actually said</h3>
+          <div className="dim">Every word with the moment it is said, heard by ElevenLabs speech-to-text. Captions and graphics that land on a word are timed from this, and it is the record of what you said where you left the script.</div></div>
+        {st && !st.has_key ? <Link className="btn" to="/voice">Add an ElevenLabs key</Link>
+          : <button className="btn" disabled={busy || !st?.source} onClick={send}>{st?.ready ? 'Read it again' : st?.paid ? 'Use the answer already paid for' : 'Send ' + len + ' of audio'}</button>}
+      </div>
+      <div className="fields">
+        <label>Listen to<select value={from} onChange={(e) => setFrom(e.target.value)}><option value="">the cut, or the newest voice track</option>{files.map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}</select></label>
+        <div className="grow dim">{st?.source ? <><span className="path inline">{st.source}</span> · {len}{st.paid && !st.ready ? ' · already paid for' : ''}{st.ready ? ' · ' + st.words + ' words · ' + st.model + ' · ' + ago(st.made) : ''}</> : st?.why}</div>
+      </div>
+      {error && <div className="alert small">{error}</div>}
+      {st?.ready && <pre className="log said">{st.text}</pre>}
+    </div>
+  );
+}
+
 type StepDef = { id: string; title: string; text: string; done: number | null; skip?: boolean; note?: string };
 
 /** The tools that turn takes into a video (edit) and a video into the finished one (finish), with a live log. */
@@ -155,6 +186,7 @@ export function StepsTab({ d, reload, set, mode }: TabProps & { mode: 'edit' | '
           </div>
         ))}
       </div>
+      {mode === 'edit' && <WordsPanel d={d} run={run} busy={busy} />}
       <JobPanel job={job} error={error} stop={stop} />
     </>
   );

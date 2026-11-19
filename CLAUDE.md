@@ -28,6 +28,9 @@ automatic cut with animated graphics, sound and colour finishing. Read `README.m
   tests use `tests/fake_elevenlabs.py` through `ELEVENLABS_BASE_URL`. Anything that could send text must show the
   character count first, and nothing in the recorder may send at all. Raw answers in `work/voice/raw/` are paid for:
   do not delete them or change `voice.raw_key()` without saying that every line will be sent again.
+- **Speech-to-text spends them too, by length of audio** (`studiolib/words.py`, the Edit tab's last panel). The same rules:
+  only the stand-in API in tests, the length shown before anything is sent, and `work/words/raw/` is paid for: do not
+  delete it or change `words.content_key()` without saying that the recording will be sent again.
 - Media and rebuildable files are never committed: takes, `work/`, `out/`, `recorder.html`, and inside `edit/` the
   `wav/`, `parts*/`, `clips/`, `anim/` folders and `.mov`/`.mp4` files. `edit/plan.json`, `cues.json`, `analysis.json`
   and `align.json` are small and are committed: they are the edit decisions.
@@ -57,6 +60,7 @@ Do not report a change as working until the matching check has run.
 | the recorder template, `lib.js`, `recorder/build.py` | `make test-recorder`; look at the screenshots it writes |
 | take measurement in `lib.js` (`analyze`) | also `recorder/tests/readout_truth.py` + `readout_check.js` against a project with takes, and compare with the figures in README |
 | `studiolib/voice.py`, anything about guide audio | `make test-py` and `make test-app` (both run against the stand-in API; neither spends credits) |
+| `studiolib/words.py`, anything about speech-to-text | the same two; `tests/test_words.py` and the "words actually said" checks in `tests/app.e2e.js` |
 | `visuals/` | film `projects/ag-ui-effect/visuals/coding.session.json` again (needs code-server running, see `visuals/README.md`); the run must end with editor problems "0 0" and RUN_FINISHED on screen; then `assemble.py --fit` must give exactly the length asked |
 | `edit/analyze.py`, `align.py`, `plan.py` | rerun them on `code-mode`; `edit/*.json` must come out unchanged unless the change was meant to alter them (`git diff`) |
 | `edit/cut.py` | re-cut a few lines into a scratch parts folder (`--parts partsX --only b01`) and compare decoded video MD5 with the existing parts: `ffmpeg -v error -i part.mov -map 0:v -f md5 -` |
@@ -147,4 +151,8 @@ a short pause per item. Never change, add or drop a word: `./studio marks` compa
   project's pronunciation and syllable settings (edit `studio.project.json`).
 - Steps that need all lines recorded fail with the tool's own error when some are missing; the app could say which.
 - The take readout pairs pauses with marks by position, not by recognising words. A local speech recogniser would make it exact.
+- `edit/words.json` (the words actually said) is not used by `align.py`, `plan.py` or the cutter yet; `align.py` still
+  lines the script up with PocketSphinx and has no idea when a line was ad-libbed. Nothing compares the two.
+- `tests/app.e2e.js`: "choosing a professional voice moves to a model it is fine-tuned for" fails about one run in three,
+  with and without the speech-to-text change (seen 2026-11-18). Not yet looked into.
 - `background/` is an experiment: it has no command of its own (`./studio run background/matte.py ...`) and no tests.

@@ -108,6 +108,20 @@ guides* does the rest of the script in one run and joins everything into `out/ta
 
 Whether the result sounds right has to be judged by ear: stress from capitals in particular depends on the voice and model.
 
+## The words you actually said
+
+The Edit tab's last panel sends a voice track to ElevenLabs speech-to-text and keeps every word with the moment it is said
+in `edit/words.json` (`[text, start, end]`, in seconds of that file). Captions and graphics that land on a word are timed
+from it, and it is the only record of what was said where a line was ad-libbed.
+
+- It listens to the cut (`edit/joined.mov`) if there is one, else the newest voice track in `out/`, else the newest video
+  there; or pick a file from `out/` in the panel. The guide's `talk-track.wav` is never used: it is the script, not you.
+- Nothing is sent until you press the button, and the button says how much audio it will send. ElevenLabs bills
+  speech-to-text by length of audio. The answer is kept in `work/words/raw/`, keyed by the file's contents, so the same
+  recording is never sent twice; a re-cut or re-recorded file is a new request.
+- It uses the key saved for the guide voice, asks for `scribe_v3` and falls back to `scribe_v2` if that is refused.
+- `./studio words` says what would be sent; `./studio words --send` sends it; `--from FILE` chooses the file.
+
 ## The recorder
 
 - **Teleprompter.** Each line is shown phrase by phrase. Bold is the word to lean on. One amber bar is a short pause, two

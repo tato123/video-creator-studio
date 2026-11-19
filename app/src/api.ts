@@ -43,6 +43,9 @@ export type Guide = {
   tempo: number; natural_wpm: number; shaped: boolean; voice_name: string; model_id: string; cached: boolean; spent: number;
 };
 
+// the words actually said (studiolib/words.py): what speech-to-text would hear, and the transcript once it has
+export type WordsStatus = { source: string | null; why?: string; seconds?: number; has_key: boolean; model?: string; ready: boolean; paid: boolean; words?: number; text?: string; made?: number };
+
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
   const r = await fetch(url, { method, headers: body === undefined ? undefined : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
   const j = await r.json().catch(() => ({ error: r.statusText }));
@@ -73,6 +76,7 @@ export const api = {
   models: () => call<VoiceModel[]>('GET', '/api/voice/models'),
   usage: () => call<VoiceUsage>('GET', '/api/voice/usage'),
   voiceStatus: (name: string) => call<VoiceStatus>('GET', p(name) + '/voice'),
+  words: (name: string, from: string) => call<WordsStatus>('GET', p(name) + '/words' + (from ? '?from=' + encodeURIComponent(from) : '')),
   guide: (name: string, line: string) => call<Guide>('POST', p(name) + '/voice/' + encodeURIComponent(line), {}),
   guideUrl: (name: string, line: string, key: string) => p(name) + '/voice/' + encodeURIComponent(line) + '.wav?k=' + key,
 };

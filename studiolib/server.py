@@ -17,13 +17,14 @@ It listens on 127.0.0.1 only and refuses requests that do not come from its own 
     GET|PUT /api/voice                         guide-voice settings (the API key goes in, never comes out); /voices /models /usage ask ElevenLabs
     GET    /api/p/<name>/voice                 which lines have guide audio, and what the rest would cost in characters
     POST   /api/p/<name>/voice/<line>          make (or find) a line's guide; GET .../<line>.wav plays it
+    GET    /api/p/<name>/words?from=           the file speech-to-text would hear, its length, and the transcript if there is one (sends nothing; the "words" step sends)
     POST   /api/p/<name>/jobs                  {step, args}: run a tool; GET /api/jobs/<id>?from=n follows it; DELETE stops it
     POST   /api/reveal                         {path}: show a project folder in Finder
     GET    /recorder/<name>                    the project's recorder, saving straight into the project
 """
 import json, mimetypes, os, re, shutil, subprocess, sys, threading, time, urllib.parse, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from . import project, script, voice
+from . import project, script, voice, words
 
 STUDIO = project.STUDIO
 DIST = os.path.join(STUDIO, 'app', 'dist')
@@ -112,6 +113,7 @@ def commands(p, step, a):
     one['edit_all'] = [s + ['analyze'], s + ['align'], s + ['plan']] + graphics + [cut]
     one['finish_all'] = [s + ['looks'], s + ['sound', '--strength', snd], final]
     one['voice_all'] = [s + ['voice', '--all']]
+    one['words'] = [s + ['words', '--send'] + (['--from', a['from']] if SAFE.match(a.get('from') or '') else [])]       # a file in the project's out folder, by name only
     if step not in one: raise Fail('Unknown step "%s".' % step)
     return one[step]
 
@@ -292,6 +294,7 @@ class Handler(BaseHTTPRequestHandler):
             if rest[:1] == ['voice'] and len(rest) == 2:
                 if rest[1].endswith('.wav') and SAFE.match(rest[1]) and meth in ('GET', 'HEAD'): return self.send_file(p.path('work', 'voice', rest[1]))
                 if meth == 'POST' and SAFE.match(rest[1]): return self.send(200, voice.guide(p, rest[1]))
+            if rest == ['words'] and meth == 'GET': return self.send(200, words.status(p, q.get('from') if SAFE.match(q.get('from') or '') else ''))
             if rest == ['jobs'] and meth == 'POST':
                 b = self.body(); return self.send(200, job_view(start_job(p, b.get('step'), b.get('args')), 0))
         raise Fail('Nothing here.', 404)

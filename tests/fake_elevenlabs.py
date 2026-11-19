@@ -2,6 +2,8 @@
 
 Speech is a tone for every letter (70 ms each) and silence for spaces and punctuation, so tests can measure exactly where the
 words and pauses are. Counts the text-to-speech requests it gets: GET /_count.
+Speech-to-text (POST /v1/speech-to-text, a multipart upload) answers with STATE['heard'], one word every half second, in the
+real answer's shape: words, the spacing between them and a sound that is not speech.
 
     python3 tests/fake_elevenlabs.py [port]          then point the studio at it with ELEVENLABS_BASE_URL=http://127.0.0.1:<port>
 """
@@ -9,7 +11,7 @@ import array, base64, io, json, math, sys, threading, time, wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 RATE, PER = 22050, 0.07
-STATE = dict(tts=0, texts=[], keys=set(), refuse_context=False, no_timing=False, calls=0, delay=0.0, ways=[])
+STATE = dict(tts=0, texts=[], keys=set(), refuse_context=False, no_timing=False, calls=0, delay=0.0, ways=[], stt=[], heard='So TypeScript 7.1 is here. It is fast!', old_scribe_only=False)
 
 
 def speak(text):
@@ -30,7 +32,7 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split('?')[0]
-        if path == '/_count': return self.out(200, dict(tts=STATE['tts'], texts=STATE['texts'], keys=sorted(STATE['keys'])))
+        if path == '/_count': return self.out(200, dict(tts=STATE['tts'], texts=STATE['texts'], keys=sorted(STATE['keys']), stt=STATE['stt']))
         if self.headers.get('xi-api-key') != 'test-key': return self.out(401, dict(detail=dict(status='invalid_api_key', message='Invalid API key')))
         if path == '/v2/voices':                  # two pages, the account's own voice on the second
             if 'next_page_token=page2' not in self.path: return self.out(200, dict(voices=[dict(voice_id='premade1', name='Stock Voice', category='premade', fine_tuning=dict(state={}))], has_more=True, next_page_token='page2'))
@@ -42,9 +44,27 @@ class H(BaseHTTPRequestHandler):
         if path == '/v1/user/subscription': return self.out(200, dict(tier='creator', character_count=1200 + sum(len(t) for t in STATE['texts']), character_limit=100000))
         self.out(404, dict(detail='not found'))
 
+    def hear(self, raw):
+        """Speech-to-text: the form's fields and the size and first bytes of the file are noted, the words come from STATE['heard']."""
+        mark = ('--' + self.headers.get('Content-Type', '').split('boundary=')[-1]).encode(); fields, blob = {}, b''
+        for part in raw.split(mark)[1:-1]:
+            head, _, data = part.partition(b'\r\n\r\n'); data = data[:-2]; name = head.split(b'name="')[1].split(b'"')[0].decode()
+            if b'filename="' in head: blob = data
+            else: fields[name] = data.decode()
+        if fields.get('model_id') not in ('scribe_v3', 'scribe_v2') or (STATE['old_scribe_only'] and fields['model_id'] != 'scribe_v2'): return self.out(400, dict(detail=dict(status='invalid_model_id', message='Unknown speech-to-text model.')))
+        if len(blob) < 100: return self.out(422, dict(detail=dict(message='The file is shorter than 100 ms.')))
+        STATE['stt'].append(dict(fields=fields, bytes=len(blob), magic=blob[:4].decode('latin1'))); words, t = [], 0.25
+        for i, w in enumerate(STATE['heard'].split()):
+            if i: words.append(dict(text=' ', start=t - 0.1, end=t, type='spacing', logprob=0.0))
+            words.append(dict(text=w, start=round(t, 3), end=round(t + 0.4, 3), type='word', speaker_id='speaker_0', logprob=-0.01)); t += 0.5
+        words.append(dict(text='(click)', start=t, end=t + 0.2, type='audio_event', logprob=-1.0))
+        self.out(200, dict(language_code=fields.get('language_code', 'en'), language_probability=0.99, text=STATE['heard'], words=words))
+
     def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}'); STATE['keys'].add(self.headers.get('xi-api-key') or '')
+        raw = self.rfile.read(int(self.headers.get('Content-Length') or 0)); STATE['keys'].add(self.headers.get('xi-api-key') or '')
         if self.headers.get('xi-api-key') != 'test-key': return self.out(401, dict(detail=dict(status='invalid_api_key', message='Invalid API key')))
+        if self.path.split('?')[0] == '/v1/speech-to-text': return self.hear(raw)
+        body = json.loads(raw or b'{}')
         speech = '/v1/text-to-speech/' in self.path and '/with-timestamps' in self.path; dialogue = self.path.startswith('/v1/text-to-dialogue/with-timestamps')
         if speech or dialogue:
             voice = body['inputs'][0]['voice_id'] if dialogue else self.path.split('/')[3]

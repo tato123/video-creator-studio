@@ -150,12 +150,23 @@ const check = (name, ok, extra) => { console.log((ok ? 'PASS ' : 'FAIL ') + name
     await page.click('[data-step=cut] button'); await page.waitForSelector('.job .chip.bad', { timeout: 60000 });
     check('a step that cannot run yet fails in the open, with the tool\'s own message', (await page.textContent('.log')).length > 20, (await page.textContent('.log')).split('\n').slice(-1)[0].slice(0, 90));
 
+    // ---- the words actually said: nothing sent until the button, which names the length; sent once
+    spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'sine=d=4', '-c:a', 'aac', path.join(proj, 'out', 'demo-voice.m4a')]);
+    await page.reload(); await page.waitForFunction(() => /Send 0:04 of audio/.test(document.querySelector('[data-panel=words] .bar2 .btn')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
+    check('the Edit tab says which file speech-to-text would hear and how long it is, before anything is sent', (await page.textContent('[data-panel=words] .bar2 .btn')) === 'Send 0:04 of audio' && (await page.textContent('[data-panel=words] .fields')).includes('out/demo-voice.m4a') && (await sent()).stt.length === 0, await page.textContent('[data-panel=words] .bar2 .btn'));
+    await page.click('[data-panel=words] .bar2 .btn'); await page.waitForSelector('[data-panel=words] .said', { timeout: 30000 }).catch(() => {});
+    const heard = await sent(), wj = path.join(proj, 'edit', 'words.json'), said = fs.existsSync(wj) ? JSON.parse(fs.readFileSync(wj, 'utf8')) : { words: [] };
+    check('one click sends the audio once and the words come back with their times', heard.stt.length === 1 && heard.stt[0].magic === 'fLaC' && said.words.length === 8 && said.words[1][0] === 'TypeScript' && said.words[1][1] === 0.75 && (await page.textContent('[data-panel=words] .said')).includes('TypeScript 7.1 is here'), JSON.stringify(said.words.slice(0, 2)));
+    check('the log shows the transcript and never the key', (await page.textContent('.job .log')).includes('audio sent to ElevenLabs this run: 0:04') && !(await page.textContent('.job .log')).includes('test-key') && (await page.textContent('[data-panel=words] .bar2 .btn')) === 'Read it again', (await page.textContent('.job .log')).split('\n').slice(-1)[0]); await shot('edit-words');
+    await page.click('[data-panel=words] .bar2 .btn'); await page.waitForFunction(() => /none \(already paid for\)/.test(document.querySelector('.job .log')?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
+    check('reading it again costs nothing', (await sent()).stt.length === 1);
+
     // ---- results
     fs.mkdirSync(path.join(proj, 'out'), { recursive: true });
     spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=d=2:s=640x360:r=30', '-f', 'lavfi', '-i', 'sine=d=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', path.join(proj, 'out', 'cut-1.mp4')]);
     await page.click('.tabs >> text=Results'); await page.waitForSelector('video');
     await page.waitForFunction(() => document.querySelector('video').readyState >= 1, null, { timeout: 15000 }).catch(() => {});
-    check('the talk track is listed with the results and can be played there', (await page.locator('.out.sound audio').count()) === 1 && (await page.textContent('.out.sound')).includes('talk-track.wav'));
+    check('the talk track is listed with the results and can be played there', (await page.locator('.out.sound:has-text("talk-track.wav") audio').count()) === 1);
     check('a finished video plays from the project\'s out folder', Math.abs(await page.evaluate(() => document.querySelector('video').duration) - 2) < 0.2, 'duration ' + await page.evaluate(() => document.querySelector('video').duration)); await shot('results');
 
     // ---- back on the projects page: add an existing folder, remove one

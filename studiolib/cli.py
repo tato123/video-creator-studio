@@ -30,6 +30,7 @@ Edit (in this order, after recording)
   studio sound [--strength B] [--from FILE]        clean the joined voice track and set its loudness
   studio looks                                     write the colour looks as .cube files
   studio voice [--all | --line ID] [--track]       guide audio from ElevenLabs for lines that lack it; --track joins them into out/talk-track.wav
+  studio words [--from FILE] [--send]              the words actually said, each with its time, from ElevenLabs speech-to-text; sends only with --send
 
 Anything else
   studio run <script> [args...]                    run one of the studio's scripts with the project's settings in place
@@ -137,6 +138,19 @@ def main(argv=None):
             if ids: print('characters sent to ElevenLabs this run: %d' % spent)
             if a.all or a.track: f, n, dur = voice.talk_track(p, data); print('talk track: %s (%d lines, %d:%02d)' % (f, n, dur // 60, dur % 60))
             if not ids and not a.track and not a.all: print('%d of %d lines have a guide; the rest would cost %d characters' % (sum(v['ready'] for v in st['lines'].values()), len(st['lines']), st['missing_chars']))
+        except voice.VoiceError as e: raise SystemExit(str(e))
+    elif cmd == 'words':
+        from . import voice, words
+        ap = argparse.ArgumentParser(prog='studio words'); ap.add_argument('--from', dest='src', default=''); ap.add_argument('--send', action='store_true'); a = ap.parse_args(rest)
+        try:
+            st = words.status(p, a.src)
+            if not st['source']: raise SystemExit(st['why'])
+            print('%s: %s of audio%s' % (st['source'], words.clock(st['seconds']), ', already paid for' if st['paid'] else ''), flush=True)
+            if not a.send and not st['paid']: print('Nothing was sent. "studio words --send" sends it to ElevenLabs speech-to-text (%s), which bills by length of audio.' % st['model']); return
+            w = words.transcribe(p, a.src)
+            for t, text in words.rows(w['words']): print('%7s  %s' % (words.clock(t), text))
+            print('%d words (%s) -> %s' % (len(w['words']), w['model'], w['file']))
+            print('audio sent to ElevenLabs this run: %s' % (words.clock(w['spent']) if w['spent'] else 'none (already paid for)'))
         except voice.VoiceError as e: raise SystemExit(str(e))
     elif cmd == 'run':
         if not rest: raise SystemExit('studio run <script> [args...]')

@@ -59,13 +59,14 @@ def save(patch):
     os.chmod(f, 0o600); return public()
 
 
-def call(path, body=None):
+def call(path, body=None, raw=None, ctype='application/json', timeout=120):
+    """One request to ElevenLabs. body is sent as JSON; raw (bytes, with its ctype) is sent as it is: words.py uploads audio that way."""
     key = api_key()
     if not key: raise VoiceError('No ElevenLabs API key yet. Add one under Voice settings.')
-    req = urllib.request.Request(base() + path, method='POST' if body is not None else 'GET', data=json.dumps(body).encode() if body is not None else None,
-                                 headers={'xi-api-key': key, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+    data = raw if raw is not None else json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(base() + path, method='POST' if data is not None else 'GET', data=data, headers={'xi-api-key': key, 'Content-Type': ctype, 'Accept': 'application/json'})
     try:
-        with urllib.request.urlopen(req, timeout=120) as r: return json.loads(r.read())
+        with urllib.request.urlopen(req, timeout=timeout) as r: return json.loads(r.read())
     except urllib.error.HTTPError as e:
         try: d = json.loads(e.read()).get('detail'); msg = d.get('message') if isinstance(d, dict) else str(d)
         except Exception: msg = ''

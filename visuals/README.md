@@ -20,7 +20,7 @@ code-server --auth none --bind-addr 127.0.0.1:8451 --user-data-dir .studio/vscod
 ```
 
 `vscode-settings.json` is the look for filming: large type, no minimap, no pop-ups while typing (IntelliSense appears only
-where the session asks for it), a plain terminal prompt, a terminal that draws text as page elements so its output can be
+where the session asks for it), a plain terminal prompt that shows the filmed folder's name (the session's `film_as`), a terminal that draws text as page elements so its output can be
 read. The server has no password and listens only on this machine; stop it when you are done.
 
 ## Film and assemble
