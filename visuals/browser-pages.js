@@ -64,14 +64,15 @@ function locate([words, focus, mark]) {
     nodes.push(n);                                    // nothing is added between two elements: a word split over two spans (a link inside a sentence) stays one word
     for (let i = 0; i < n.data.length; i++) { const sp = /\s/.test(n.data[i]); if (sp && gap) continue; text += sp ? ' ' : flat(n.data[i]); map.push([nodes.length - 1, i]); gap = sp; }
   }
-  const want = flat(words).replace(/\s+/g, ' ').trim(); let i = text.indexOf(want), end = i + want.length - 1;
-  if (i < 0) {                                        // again without any spaces: paragraphs that touch, or a line break inside the words
+  const want = flat(words).replace(/\s+/g, ' ').trim(), span = (i, end) => { const a = map[i], b = map[end], c = document.createRange(); c.setStart(nodes[a[0]], a[1]); c.setEnd(nodes[b[0]], b[1] + 1); return c; };
+  let r = null, any = false;                          // the first place the words can actually be seen: pages repeat their text in headings kept for screen readers (X does), one pixel big
+  for (let i = text.indexOf(want); i >= 0 && !r; i = text.indexOf(want, i + 1)) { const c = span(i, i + want.length - 1), q = c.getBoundingClientRect(); any = true; if (q.width > 12 && q.height > 6) r = c; }
+  if (!r && !any) {                                   // again without any spaces: paragraphs that touch, or a line break inside the words
     const need = want.replace(/ /g, ''), j = text.replace(/ /g, '').indexOf(need);
-    if (j >= 0) { let k = 0, c = 0; for (; c < j; k++) if (text[k] !== ' ') c++; while (text[k] === ' ') k++; i = k; for (c = 0; c < need.length; k++) if (text[k] !== ' ') c++; end = k - 1; }
+    if (j >= 0) { let k = 0, c = 0; for (; c < j; k++) if (text[k] !== ' ') c++; while (text[k] === ' ') k++; const i = k; for (c = 0; c < need.length; k++) if (text[k] !== ' ') c++; r = span(i, k - 1); }
   }
-  if (i < 0) return { found: false, chars: text.length, start: text.slice(0, 160) };
-  const a = map[i], b = map[end], r = document.createRange(); r.setStart(nodes[a[0]], a[1]); r.setEnd(nodes[b[0]], b[1] + 1);
-  const el = nodes[a[0]].parentElement; el.scrollIntoView({ block: 'center', inline: 'nearest' });
+  if (!r) return { found: false, chars: text.length, start: any ? 'the words are there but not visible' : text.slice(0, 160) };
+  const el = r.startContainer.parentElement; el.scrollIntoView({ block: 'center', inline: 'nearest' });
   const blk = (focus && document.querySelector(focus)) || el.closest('article,blockquote,table,pre,figure,li,p,h1,h2,h3,dd,td') || el;
   if (mark && window.CSS && CSS.highlights) CSS.highlights.set('studio-film', new Highlight(r));
   return { found: true, hl: box(r.getBoundingClientRect()), block: box(blk.getBoundingClientRect()), tag: blk.tagName, title: document.title, said: r.toString().replace(/\s+/g, ' ').slice(0, 200) };
