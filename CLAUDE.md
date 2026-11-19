@@ -157,8 +157,8 @@ a short pause per item. Never change, add or drop a word: `./studio marks` compa
 - `tests/app.e2e.js`: "choosing a professional voice moves to a model it is fine-tuned for" fails about one run in three,
   with and without the speech-to-text change (seen 2026-11-18). Not yet looked into.
 - **Web page lines** (`frame: "browser:<cue>"`, `visuals/browser-pages.js`, built 2026-11-19): first version. Every clip is the
-  same move (wide, push in, mark); two lines on one page do not scroll from one to the next. Site rules (`SITES`) were written
-  from one look at each site through another browser and have not been run against the real sites by Playwright. A PDF shows
+  same move (wide, push in, mark); two lines on one page do not scroll from one to the next. Site rules (`SITES`, `SITE_CSS`) and the
+  word finder were run on the real pages of the tests-trust video in Claude's built-in browser (2026-11-19), not yet by Playwright. A PDF shows
   only the page with the words. Clips are a fixed 3.3 s and the cutter holds the last frame; nothing times the mark to a word.
   Lines whose frame is `coding:<cue>` still have no step that makes their clip, so a plan with one cannot be cut yet.
 - `background/` is an experiment: it has no command of its own (`./studio run background/matte.py ...`) and no tests.

@@ -42,10 +42,12 @@ function lines() {                                    // the browser lines of th
 // What is taken off a page before filming. Per site: the parts that are the viewer's own (X shows the signed-in account in
 // its side bars) or that sit over the text. Everything here is hidden with CSS; nothing is clicked.
 const SITES = {
-  'x.com': ['header[role=banner]', '[data-testid=sidebarColumn]', '[data-testid=BottomBar]', '[data-testid=DMDrawer]', '[data-testid=GrokDrawer]', '#layers [role=dialog]', '[data-testid="card.wrapper"]', '[data-testid=inline_reply_offscreen]'],
+  'x.com': ['header[role=banner]', '[data-testid=sidebarColumn]', '[data-testid=BottomBar]', '[data-testid=DMDrawer]', '[data-testid=GrokDrawer]', '#layers [role=dialog]', '[data-testid="card.wrapper"]', '[data-testid=inline_reply_offscreen]', '[data-testid=chat-drawer-root]'],
   'github.com': ['.js-consent-banner', '.flash-full'],
   'arxiv.org': ['.slider-wrapper', '#cu-identity'],
 };
+// With its side bars hidden X leaves the post at the left edge; this puts the column back in the middle.
+const SITE_CSS = { 'x.com': 'main[role=main]{margin:0 auto!important;flex-grow:0!important}main[role=main]>div{width:600px!important}' };
 const BASE_CSS = '*{scroll-behavior:auto!important;caret-color:transparent!important}::-webkit-scrollbar{display:none}::highlight(studio-film){background-color:#ffe45c;color:#111}';
 
 /* Runs in the page. Finds the words (ignoring case, kinds of quote and runs of spaces), scrolls them to the middle, and
@@ -84,11 +86,12 @@ function tidy([selectors]) {
   return n;
 }
 
-/* The part of the 1920x1080 view the clip ends on: wide enough for the block the words are in, never closer than 2x (the
+/* The part of the 1920x1080 view the clip ends on: wide enough for the block the words are in (up to 1200, or a wide block
+   of small type stays unreadable; then it centres on the words), never closer than 2x (the
    pictures are twice the output size, so that is as far as it stays sharp), centred on the words. */
 function view(f) {
   const hl = f.hl, blk = f.block || hl; if (!hl) return [0, 0, W];
-  const w = Math.max(W / 2, Math.min(W, Math.max(hl[2] + 240, Math.min(blk[2], 1500) + 200))), h = w * H / W;
+  const w = Math.max(W / 2, Math.min(W, Math.max(hl[2] + 240, Math.min(blk[2], 1000) + 200))), h = w * H / W;
   const cx = blk[2] <= w ? blk[0] + blk[2] / 2 : hl[0] + hl[2] / 2, cy = hl[1] + hl[3] / 2;
   return [Math.round(Math.max(0, Math.min(W - w, cx - w / 2))), Math.round(Math.max(0, Math.min(H - h, cy - h / 2))), Math.round(w)];
 }
@@ -171,8 +174,8 @@ async function pdfRoutes(page, bytes) {
       let f;
       if (pdf) { await page.goto('http://studio.film/pdf.html'); await page.waitForFunction(() => window.show); f = await page.evaluate(([w, p]) => window.show(w, p), [l.highlight || '', l.page || 0]); }
       else {
-        await page.evaluate(() => { if (window.CSS && CSS.highlights) CSS.highlights.clear(); }); await page.addStyleTag({ content: BASE_CSS }).catch(() => {});
-        const host = new URL(page.url()).hostname.replace(/^www\./, ''), rules = (SITES[host] || []).concat(l.hide || []);
+        await page.evaluate(() => { if (window.CSS && CSS.highlights) CSS.highlights.clear(); }); const host = new URL(page.url()).hostname.replace(/^www\./, ''), rules = (SITES[host] || []).concat(l.hide || []);
+        await page.addStyleTag({ content: BASE_CSS + (SITE_CSS[host] || '') }).catch(() => {});
         for (let tries = 0; tries < 6; tries++) { f = await page.evaluate(locate, [l.highlight || '', l.focus || '', false]); if (f.found) break; await sleep(1500); }      // pages that fill in late (X) get nine seconds
         row.hidden = await page.evaluate(tidy, [rules]);
         if (f.found) { await sleep(1300); await page.evaluate(() => document.fonts.ready); await page.evaluate(tidy, [rules]); f = await page.evaluate(locate, [l.highlight || '', l.focus || '', false]); await sleep(400); f = await page.evaluate(locate, [l.highlight || '', l.focus || '', false]); }
