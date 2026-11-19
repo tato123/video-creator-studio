@@ -66,7 +66,14 @@ function locate([words, focus, mark]) {
   }
   const want = flat(words).replace(/\s+/g, ' ').trim(), span = (i, end) => { const a = map[i], b = map[end], c = document.createRange(); c.setStart(nodes[a[0]], a[1]); c.setEnd(nodes[b[0]], b[1] + 1); return c; };
   let r = null, any = false;                          // the first place the words can actually be seen: pages repeat their text in headings kept for screen readers (X does), one pixel big
-  for (let i = text.indexOf(want); i >= 0 && !r; i = text.indexOf(want, i + 1)) { const c = span(i, i + want.length - 1), q = c.getBoundingClientRect(); any = true; if (q.width > 12 && q.height > 6) r = c; }
+  let sized = null;
+  for (let i = text.indexOf(want); i >= 0 && !r; i = text.indexOf(want, i + 1)) {
+    const c = span(i, i + want.length - 1), host = c.startContainer.parentElement; any = true; host.scrollIntoView({ block: 'center', inline: 'nearest' });
+    const q = c.getClientRects()[0] || c.getBoundingClientRect(); if (q.width <= 12 || q.height <= 6) continue; sized = sized || c;
+    const hit = document.elementFromPoint(q.left + Math.min(q.width / 2, 24), q.top + q.height / 2);          // what is really drawn there: a clipped copy is not
+    if (hit && (host.contains(hit) || hit.contains(host) && hit.closest('article,p,li,td,blockquote,pre,h1,h2,h3,span,a,code,strong,em,b'))) r = c;
+  }
+  r = r || sized;
   if (!r && !any) {                                   // again without any spaces: paragraphs that touch, or a line break inside the words
     const need = want.replace(/ /g, ''), j = text.replace(/ /g, '').indexOf(need);
     if (j >= 0) { let k = 0, c = 0; for (; c < j; k++) if (text[k] !== ' ') c++; while (text[k] === ' ') k++; const i = k; for (c = 0; c < need.length; k++) if (text[k] !== ' ') c++; r = span(i, k - 1); }
