@@ -26,6 +26,7 @@ Edit (in this order, after recording)
   studio analyze | align | plan                    find the speech in each take, line words up with the sound, write the edit plan
   studio frames                                    render the project's still frames (used as thumbnails in the recorder)
   studio graphics                                  build and film the project's animated graphics
+  studio browser [--only IDS] [--show] [--open]    film the web pages of the lines whose frame is "browser:<cue>" (url and highlight in lines.json); --open to sign in first
   studio cut [--name cut-1] [options]              cut the video; pass --look and --sound for the finished version
   studio sound [--strength B] [--from FILE]        clean the joined voice track and set its loudness
   studio looks                                     write the colour looks as .cube files
@@ -46,6 +47,25 @@ def run(p, cmd, cwd=None):
 
 def py(p, rel, *args, cwd=None):
     run(p, [sys.executable, os.path.join(STUDIO, rel)] + list(args), cwd)
+
+
+def browser(p, rest):
+    """Films the project's web page lines (visuals/browser-pages.js). What it needs is installed the first time, so the step
+    works from the app on a machine where "make setup" was never run."""
+    env = dict(os.environ, STUDIO_PROJECT=p.root, STUDIO_HOME=STUDIO, STUDIO_EDIT=p.edit, STUDIO_WORK=p.path('work'), NODE_PATH=os.path.join(STUDIO, 'node_modules') + os.pathsep + os.environ.get('NODE_PATH', ''))
+    def tool(cmd, what):
+        print(what, flush=True)
+        try: r = subprocess.run(cmd, cwd=STUDIO, env=env)
+        except OSError: raise SystemExit('Could not run "%s". Node.js has to be installed on this computer (nodejs.org) for filming web pages.' % cmd[0])
+        if r.returncode: raise SystemExit('"%s" failed; see above.' % ' '.join(cmd))
+    try: have = subprocess.run(['node', '-e', "require.resolve('playwright'); require.resolve('pdfjs-dist/package.json')"], cwd=STUDIO, env=env, stderr=subprocess.DEVNULL).returncode == 0
+    except OSError: raise SystemExit('Node.js is not installed on this computer (nodejs.org). Filming web pages needs it.')
+    if not have: tool(['npm', 'install', '--no-audit', '--no-fund'], 'First run: installing the page-filming tools (Playwright, pdf.js) into the studio folder...')
+    cmd = ['node', os.path.join(STUDIO, 'visuals', 'browser-pages.js'), p.root] + list(rest) + (['--show'] if sys.platform == 'darwin' and '--show' not in rest and not os.environ.get('STUDIO_BROWSER_HIDDEN') else [])
+    r = subprocess.run(cmd, env=env)
+    if r.returncode == 3:                             # the browser itself is missing: fetch it once and try again
+        tool(['npx', 'playwright', 'install', 'chromium'], 'First run: downloading the browser that films the pages (about 150 MB)...'); r = subprocess.run(cmd, env=env)
+    if r.returncode: raise SystemExit(r.returncode)
 
 
 def info(p):
@@ -119,6 +139,7 @@ def main(argv=None):
         g = os.path.join(p.graphics, 'anim_build.py')
         if not os.path.exists(g): raise SystemExit('This project has no graphics/anim_build.py.')
         run(p, [sys.executable, g]); run(p, ['node', os.path.join(STUDIO, 'edit', 'render.js')] + rest)
+    elif cmd == 'browser': browser(p, rest)
     elif cmd == 'cut': py(p, 'edit/cut.py', *rest)
     elif cmd == 'sound':
         ap = argparse.ArgumentParser(prog='studio sound'); ap.add_argument('--strength', default=p.cfg.get('sound', 'B')); ap.add_argument('--from', dest='src', default=''); ap.add_argument('--ceiling', default='-1.8')

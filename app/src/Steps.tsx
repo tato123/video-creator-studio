@@ -133,7 +133,7 @@ export function WordsPanel({ d, run, busy }: { d: Detail; run: (step: string, ar
   );
 }
 
-type StepDef = { id: string; title: string; text: string; done: number | null; skip?: boolean; note?: string };
+type StepDef = { id: string; title: string; text: string; done: number | null; skip?: boolean; note?: string; free?: boolean; extra?: { id: string; label: string; title: string }; problems?: { id: string; problem: string }[] };
 
 /** The tools that turn takes into a video (edit) and a video into the finished one (finish), with a live log. */
 export function StepsTab({ d, reload, set, mode }: TabProps & { mode: 'edit' | 'finish' }) {
@@ -148,6 +148,8 @@ export function StepsTab({ d, reload, set, mode }: TabProps & { mode: 'edit' | '
     { id: 'plan', title: 'Write the edit plan', text: 'Where to cut into and out of each take, so pauses between lines come out even.', done: s.plan, note: stale(s.plan, s.align) },
     { id: 'frames', title: 'Render the still frames', text: 'The graphics as stills: thumbnails for the recorder.', done: s.frames, skip: !s.has_frames },
     { id: 'graphics', title: 'Film the animated graphics', text: 'Builds each graphic so its parts appear on the words that name them, then films it.' + (s.clips ? ' ' + s.clips + ' clips so far.' : ''), done: s.graphics, skip: !s.has_graphics, note: stale(s.graphics, s.plan) },
+    { id: 'browser', title: 'Film the web pages', text: 'Opens each page a voice-over line points at, finds the highlighted words, and films a 16:9 clip that pushes in on them. ' + s.browser_filmed + ' of ' + s.browser_lines + ' lines filmed. Needs the internet, not your takes.',
+      done: s.browser, skip: !s.browser_lines, free: true, problems: s.browser_problems, extra: { id: 'browser_open', label: 'Open the pages to sign in', title: 'Opens the pages in the filming browser so you can sign in to a site (X, for example). Close the window when done; filming then uses the same sign-in.' } },
     { id: 'cut', title: 'Cut the video', text: 'Trims every take, lays the graphics under the voice-over lines and joins it all.', done: s.cut, note: stale(s.cut, s.plan) },
   ] : [
     { id: 'looks', title: 'Colour look', text: 'Writes the colour looks. Look ' + d.cfg.look + ' is applied to the camera lines.', done: s.looks },
@@ -180,9 +182,10 @@ export function StepsTab({ d, reload, set, mode }: TabProps & { mode: 'edit' | '
         {steps.filter((x) => !x.skip).map((x, i) => (
           <div key={x.id} className="stepRow" data-step={x.id}>
             <i className={'mark ' + (x.note ? 'part' : x.done ? 'done' : 'todo')}>{i + 1}</i>
-            <div className="grow"><b>{x.title}</b><div className="dim">{x.text}</div>{x.note && <div className="c-warn">Done {ago(x.done)}, but {x.note}.</div>}</div>
+            <div className="grow"><b>{x.title}</b><div className="dim">{x.text}</div>{x.note && <div className="c-warn">Done {ago(x.done)}, but {x.note}.</div>}{(x.problems || []).map((q) => <div key={q.id} className="c-warn">{q.id}: {q.problem}</div>)}</div>
             <span className="dim when">{x.done && !x.note ? 'done ' + ago(x.done) : ''}</span>
-            <button className="btn" disabled={busy || !!blocked} onClick={() => run(x.id, args)}>{x.done ? 'Run again' : 'Run'}</button>
+            {x.extra && <button className="btn" disabled={busy} title={x.extra.title} onClick={() => run(x.extra!.id, args)}>{x.extra.label}</button>}
+            <button className="btn" disabled={busy || (!x.free && !!blocked)} onClick={() => run(x.id, args)}>{x.done ? 'Run again' : 'Run'}</button>
           </div>
         ))}
       </div>

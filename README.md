@@ -54,7 +54,7 @@ run from inside a project folder uses that project.
 | `studio.project.json` | Settings: title, pace, where the takes are, how unusual words are said |
 | `script.md` | What you say. `## ` headings start a beat; each paragraph is a line to record |
 | `delivery.md` | How to say each line: phrases, pauses, stressed words (optional) |
-| `lines.json` | Splits beats into lines by sentence and marks voice-over lines (optional) |
+| `lines.json` | Splits beats into lines by sentence and marks voice-over lines (optional); a voice-over line may name a web page to film |
 | `graphics/` | This video's graphics sources |
 | `takes/` | What the recorder saves. Can point somewhere else with the `takes` setting |
 | `edit/` | The edit plan and the cutter's working files |
@@ -108,6 +108,25 @@ guides* does the rest of the script in one run and joins everything into `out/ta
 
 Whether the result sounds right has to be judged by ear: stress from capitals in particular depends on the voice and model.
 
+## Web pages as pictures
+
+A voice-over line can point at a web page instead of a graphic. In `lines.json` give the line `"frame": "browser:<cue>"`,
+a `"url"` and a `"highlight"`: words that are on that page. **Film the web pages** in the Edit tab opens each page in a real
+browser at 1920x1080, finds the words, and writes a 16:9 clip to `edit/clips/<line>.mp4`: the whole view, a push in on the
+words, then the words marked. The cutter lays it under the line and holds the last frame for as long as you speak.
+
+- The words are matched without regard to case, kinds of quote or markup. If they are not on the page the line is not
+  filmed, the step fails and names the line; fix the `highlight` (or the `url`) in the Script tab's line plan.
+- Cookie banners and sign-in bars are hidden, not answered. Nothing is clicked or typed on any page. On X the side bars
+  (which show the signed-in account) and link cards are hidden. `"hide": ["css selector"]` on a line hides more;
+  `"focus": "css selector"` chooses the block the push-in frames.
+- A PDF is drawn with pdf.js as a sheet on a grey desk, on the first page that has the words (`"page": 3` pins one).
+- **Open the pages to sign in** opens the same pages in a visible window of the filming browser. Sign in there (X shows
+  little to a signed-out visitor), close the window, and filming uses that sign-in. The profile is kept in
+  `.studio/browser-profile`, on this machine only. It is a separate browser from Chrome and from Claude's own.
+- The first run installs what it needs (`npm install`, then the browser Playwright drives, about 150 MB).
+- `edit/browser.json` records what was found for every line. `./studio browser [--only b02-p1] [--show] [--open]`.
+
 ## The words you actually said
 
 The Edit tab's last panel sends a voice track to ElevenLabs speech-to-text and keeps every word with the moment it is said
@@ -143,7 +162,7 @@ studio            the command line; `./studio app` starts the app
 recorder/         recorder template, lib.js (pace and take measurement), tests
 edit/             analyze, align, plan, render (films graphics), cut
 polish/           voice clean-up (lab, voice, full) and colour looks (grade)
-visuals/          experimental: film a scripted coding session in a real editor (VS Code in a browser), re-timeable to the voice; see visuals/README.md
+visuals/          browser-pages.js films the web pages voice-over lines point at (the Edit tab's step); experimental: film a scripted coding session in a real editor (VS Code in a browser), re-timeable to the voice; see visuals/README.md
 background/       experiments: cut the speaker out and add things behind him (matte, design, layers, comp)
 projects/         projects that live in this repository
 tests/            unit tests, app.e2e.js (the end-to-end test of the app) and fake_elevenlabs.py, a stand-in for the ElevenLabs API

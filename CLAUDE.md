@@ -62,6 +62,7 @@ Do not report a change as working until the matching check has run.
 | `studiolib/voice.py`, anything about guide audio | `make test-py` and `make test-app` (both run against the stand-in API; neither spends credits) |
 | `studiolib/words.py`, anything about speech-to-text | the same two; `tests/test_words.py` and the "words actually said" checks in `tests/app.e2e.js` |
 | `visuals/` | film `projects/ag-ui-effect/visuals/coding.session.json` again (needs code-server running, see `visuals/README.md`); the run must end with editor problems "0 0" and RUN_FINISHED on screen; then `assemble.py --fit` must give exactly the length asked |
+| `visuals/browser-pages.js`, `studio browser` | `make test-app` (films a stand-in page through the app); then look at `work/browser/<line>/end.png` for a line of each kind (page, PDF). Real sites cannot be reached from a cloud session: say so, and have Jonathan run the step |
 | `edit/analyze.py`, `align.py`, `plan.py` | rerun them on `code-mode`; `edit/*.json` must come out unchanged unless the change was meant to alter them (`git diff`) |
 | `edit/cut.py` | re-cut a few lines into a scratch parts folder (`--parts partsX --only b01`) and compare decoded video MD5 with the existing parts: `ffmpeg -v error -i part.mov -map 0:v -f md5 -` |
 | `polish/` | `studio sound` must reproduce `work/polish/voice_B.wav` bit for bit unless the change was meant to alter it |
@@ -155,4 +156,9 @@ a short pause per item. Never change, add or drop a word: `./studio marks` compa
   lines the script up with PocketSphinx and has no idea when a line was ad-libbed. Nothing compares the two.
 - `tests/app.e2e.js`: "choosing a professional voice moves to a model it is fine-tuned for" fails about one run in three,
   with and without the speech-to-text change (seen 2026-11-18). Not yet looked into.
+- **Web page lines** (`frame: "browser:<cue>"`, `visuals/browser-pages.js`, built 2026-11-19): first version. Every clip is the
+  same move (wide, push in, mark); two lines on one page do not scroll from one to the next. Site rules (`SITES`) were written
+  from one look at each site through another browser and have not been run against the real sites by Playwright. A PDF shows
+  only the page with the words. Clips are a fixed 3.3 s and the cutter holds the last frame; nothing times the mark to a word.
+  Lines whose frame is `coding:<cue>` still have no step that makes their clip, so a plan with one cannot be cut yet.
 - `background/` is an experiment: it has no command of its own (`./studio run background/matte.py ...`) and no tests.

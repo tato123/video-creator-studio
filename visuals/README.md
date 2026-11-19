@@ -10,6 +10,12 @@ Experimental, and not yet reachable from the app. Two tools:
   the length of its voice-over line (`--fit`) without filming again, and because the frames are 4K a cue can be punched in
   on part of the screen (`--views`) without going soft.
 
+## Web pages (`browser-pages.js`)
+
+Not experimental in the same way: this one is a step in the app (Edit tab, "Film the web pages") and is described in the main
+README under "Web pages as pictures". It reads the project's `lines.json`, needs no editor server, and writes straight into
+`edit/clips/`. The rest of this file is about coding sessions.
+
 ## Once per machine
 
 ```

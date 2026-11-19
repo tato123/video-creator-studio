@@ -63,15 +63,27 @@ def takes_summary(p, ids):
     return dict(count=len(live), lines=lines, saved=log.get('saved'))
 
 
+def browser_lines(p):
+    """Ids of the lines whose picture is a filmed web page (frame "browser:<cue>" in lines.json)."""
+    try: beats = project.read_json(p.path('lines')).get('beats') or {}
+    except (OSError, ValueError, AttributeError): return []
+    return ['b%02d-p%d' % (int(b), i + 1) for b in sorted(beats, key=lambda k: int(k) if str(k).isdigit() else 0) if str(b).isdigit() for i, l in enumerate((beats[b] or {}).get('lines') or []) if str((l or {}).get('frame') or '').startswith('browser:')]
+
+
 def steps(p):
-    e = p.edit; clips = os.path.join(e, 'clips'); frames = os.path.join(p.graphics, 'out')
+    e = p.edit; clips = os.path.join(e, 'clips'); frames = os.path.join(p.graphics, 'out'); web = browser_lines(p)
+    try: rep = project.read_json(os.path.join(e, 'browser.json')).get('lines') or {}
+    except (OSError, ValueError, AttributeError): rep = {}
+    filmed = [i for i in web if (rep.get(i) or {}).get('found') and os.path.exists(os.path.join(clips, i + '.mp4'))]
     n = lambda d, ext: len([x for x in os.listdir(d) if x.endswith(ext)]) if os.path.isdir(d) else 0
     return dict(analyze=mtime(e, 'analysis.json'), align=mtime(e, 'align.json'), plan=mtime(e, 'plan.json'),
                 frames=mtime(frames) if n(frames, '.png') else None, graphics=mtime(e, 'cues.json') if n(clips, '.mp4') else None, clips=n(clips, '.mp4'),
                 cut=mtime(e, 'joined.mov'), looks=mtime(p.path('work', 'polish', 'look_%s.cube' % p.cfg.get('look', 'A2'))),
                 sound=mtime(p.path('work', 'polish', 'voice_%s.wav' % p.cfg.get('sound', 'B'))),
                 has_graphics=os.path.exists(os.path.join(p.graphics, 'anim_build.py')), has_frames=os.path.exists(os.path.join(p.graphics, 'frames_build.py')),
-                takes_log=mtime(p.takes, 'takes.json'))
+                takes_log=mtime(p.takes, 'takes.json'),
+                browser=mtime(e, 'browser.json') if web and len(filmed) == len(web) else None, browser_lines=len(web), browser_filmed=len(filmed),
+                browser_problems=[dict(id=i, problem=rep[i]['problem']) for i in web if (rep.get(i) or {}).get('problem')])
 
 
 def outputs(p):
@@ -110,7 +122,9 @@ def commands(p, step, a):
     one = dict(analyze=[s + ['analyze']], align=[s + ['align']], plan=[s + ['plan']], frames=[s + ['frames']], graphics=[s + ['graphics']], cut=[cut],
                looks=[s + ['looks']], sound=[s + ['sound', '--strength', snd]], final=[final], marks=[s + ['marks']])
     graphics = [s + ['graphics']] if os.path.exists(os.path.join(p.graphics, 'anim_build.py')) else []
-    one['edit_all'] = [s + ['analyze'], s + ['align'], s + ['plan']] + graphics + [cut]
+    web = [s + ['browser']] if browser_lines(p) else []
+    one['edit_all'] = [s + ['analyze'], s + ['align'], s + ['plan']] + graphics + web + [cut]
+    one['browser'] = [s + ['browser']]; one['browser_open'] = [s + ['browser', '--open']]
     one['finish_all'] = [s + ['looks'], s + ['sound', '--strength', snd], final]
     one['voice_all'] = [s + ['voice', '--all']]
     one['words'] = [s + ['words', '--send'] + (['--from', a['from']] if SAFE.match(a.get('from') or '') else [])]       # a file in the project's out folder, by name only

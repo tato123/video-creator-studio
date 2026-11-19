@@ -14,6 +14,7 @@ export type TakeLine = { takes: number; use: string; file: string; length: numbe
 export type Steps = {
   analyze: number | null; align: number | null; plan: number | null; frames: number | null; graphics: number | null; clips: number;
   cut: number | null; looks: number | null; sound: number | null; has_graphics: boolean; has_frames: boolean; takes_log: number | null;
+  browser: number | null; browser_lines: number; browser_filmed: number; browser_problems: { id: string; problem: string }[];
 };
 export type Output = { name: string; size: number; time: number; video: boolean; audio: boolean };
 export type Pace = { wpm: number; short_pause: number; long_pause: number };
