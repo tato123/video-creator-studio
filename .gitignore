@@ -22,3 +22,5 @@ projects/*/graphics/html/
 projects/*/graphics/out/
 *.tar.gz
 .DS_Store
+# outputs Claude made for review (previews, notes)
+Claude outputs/
