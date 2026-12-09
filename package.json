@@ -3,11 +3,23 @@
   "private": true,
   "description": "Record, cut and finish talking videos, one project folder per video.",
   "scripts": {
-    "test": "make test"
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.0.0",
-    "pdfjs-dist": "^4.10.38",
+    "pdfjs-dist": "^6.5.438",
     "playwright": "^1.40.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "recorder"
+  ],
+  "packageManager": "npm@11.8.0",
+  "devDependencies": {
+    "turbo": "^2.11.13"
   }
 }

@@ -10,8 +10,8 @@ setup:            ## install what the tools need (Python packages, Node packages
 	npx playwright install chromium
 	$(MAKE) app
 
-app:              ## build the web interface into app/dist (needed once, and after changing anything in app/src)
-	cd app && npm install && npm run build
+app:              ## build the interfaces (apps/*) with Turborepo (needed once, and after changing anything in apps/)
+	npm install && npx turbo run build
 
 start:            ## run the app at http://localhost:4780 and open it in the browser
 	./studio app
@@ -27,10 +27,8 @@ test-py:          ## projects, script parsing, delivery marks, syllables (standa
 	$(PY) -m unittest discover -s tests -v
 
 test-recorder:    ## builds a recorder from a scratch project and drives it in headless Chromium with a simulated camera and mic
-	STUDIO_REGISTRY=$(T)/projects.json ./studio new $(T)/demo --title "Demo video"
-	STUDIO_REGISTRY=$(T)/projects.json ./studio -p $(T)/demo recorder --data $(T)/demo.json
-	node recorder/tests/recorder.test.js $(T)/demo/recorder.html $(T)/demo.json
+	sh recorder/tests/run.sh
 
 test-app:         ## builds the interface, starts the server with an empty project list and drives the app in headless Chromium
-	cd app && npm run build
+	npx turbo run build --filter=@studio/classic
 	node tests/app.e2e.js

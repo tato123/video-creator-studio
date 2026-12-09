@@ -5,13 +5,16 @@ automatic cut with animated graphics, sound and colour finishing. Read `README.m
 
 ## Layout and rules
 
-- The product is the **web app**: `studiolib/server.py` (local server, standard library) plus `app/` (React + TypeScript,
-  built by Vite into `app/dist`, which the server serves). Jonathan wants to work in the app, not on the command line; the
+- The repo is an npm-workspaces monorepo run by Turborepo (`turbo.json`): `apps/classic` (the current interface),
+  `apps/editor` (the new NLE-style editor at :3000, TanStack Start + Tailwind 4 + shadcn, on the same API: projects, takes, playback from the takes, picks, marks, guide audio, Build draft (edit_all) and Export (finish_all); its client is `apps/editor/src/lib/api.ts`), `services/api`
+  (starts and tests `studiolib/server.py`) and `recorder`. Each has its own dev/build/test; `npm run dev` starts them all.
+- The product is the **web app**: `studiolib/server.py` (local server, standard library) plus `apps/classic` (React + TypeScript,
+  built by Vite into `apps/classic/dist`, which the server serves). Jonathan wants to work in the app, not on the command line; the
   `studio` commands stay as the layer the app runs underneath. A feature is not done until it is reachable in the app.
 - The interface talks to the machine only through the server. Every endpoint is listed at the top of `server.py` and has
-  a typed wrapper in `app/src/api.ts`; change both together. The server binds 127.0.0.1 and checks Host and Origin.
+  a typed wrapper in `apps/classic/src/api.ts`; change both together. The server binds 127.0.0.1 and checks Host and Origin.
 - Long work runs as a job: `POST /api/p/<name>/jobs {step}` starts `studio <step>` as a subprocess, the page polls the log.
-  One job per project at a time. New steps go in `commands()` in `server.py` and in the step list in `app/src/Steps.tsx`.
+  One job per project at a time. New steps go in `commands()` in `server.py` and in the step list in `apps/classic/src/Steps.tsx`.
 - The recorder is still one self-contained page. Served by the app (`/recorder/<name>`) it gets `window.STUDIO_API` and
   saves takes through the server; opened as a file it asks for a folder as before. Keep both working.
 - `studiolib/` is standard library only. The app and the project commands must keep working on a bare Python 3.8+.
@@ -44,7 +47,9 @@ automatic cut with animated graphics, sound and colour finishing. Read `README.m
 ```
 ./studio help                         all commands
 ./studio app                          the app at http://localhost:4780 (--port, --no-open)
-make app                              rebuild the interface after changing app/src (tsc --noEmit, then vite build)
+npm run dev                           API :4780, editor :3000, classic :5173 together (Turborepo)
+npm run build / npm test              every workspace, through Turborepo
+make app                              build the interfaces (turbo run build)
 make test                             unit tests + recorder + the whole app in headless Chromium (simulated camera and mic)
 python3 -m unittest discover -s tests unit tests only
 ```
@@ -56,7 +61,7 @@ Do not report a change as working until the matching check has run.
 | You changed | Run |
 |---|---|
 | `studiolib/`, the command line | `make test-py` |
-| `studiolib/server.py`, anything in `app/` | `make test-app`; look at the screenshots it writes |
+| `studiolib/server.py`, anything in `apps/classic/` | `make test-app`; look at the screenshots it writes |
 | the recorder template, `lib.js`, `recorder/build.py` | `make test-recorder`; look at the screenshots it writes |
 | take measurement in `lib.js` (`analyze`) | also `recorder/tests/readout_truth.py` + `readout_check.js` against a project with takes, and compare with the figures in README |
 | `studiolib/voice.py`, anything about guide audio | `make test-py` and `make test-app` (both run against the stand-in API; neither spends credits) |
@@ -106,6 +111,8 @@ Jonathan a short before/after sample to approve before processing a whole video.
 - A message that explains why nothing happened must stay on screen. "Hear this line" with no guide made yet showed a
   three-second toast and Jonathan read it as broken; it is now a note that stays until the line changes, says what the
   guide would use and links to where it is made.
+- `tests/app.e2e.js` needs a Python with the edit packages (numpy...). Homebrew's `python3` on this Mac has none;
+  run it with `PYTHON=/usr/bin/python3` or `pip install -r requirements.txt` into the first `python3`.
 - huggingface.co was unreachable from the cloud session that built this, so alignment uses PocketSphinx, not Whisper.
   Nothing has checked the words actually spoken against the script.
 

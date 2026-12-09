@@ -1,0 +1,11 @@
+{
+  "name": "@studio/api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The studio API and job runner (studiolib/server.py) on http://127.0.0.1:4780. Standard-library Python 3.8+.",
+  "scripts": {
+    "dev": "cd ../.. && python3 studio app --no-open",
+    "start": "cd ../.. && python3 studio app",
+    "test": "cd ../.. && python3 -m unittest discover -s tests"
+  }
+}

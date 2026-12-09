@@ -1,0 +1,9 @@
+{
+  "name": "@studio/recorder",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The self-contained recorder page: recorder.template.html + lib.js, built per project by build.py.",
+  "scripts": {
+    "test": "sh tests/run.sh"
+  }
+}

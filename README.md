@@ -156,7 +156,10 @@ from it, and it is the only record of what was said where a line was ad-libbed.
 ## What is where
 
 ```
-app/              the interface: React + TypeScript (Vite). `npm run dev` in app/ for hot reload against a running `./studio app --no-open`
+apps/classic/     the current interface: React + TypeScript (Vite), served by the API from apps/classic/dist
+apps/editor/      the new editor (TanStack Start, Tailwind 4, shadcn): one workspace like an NLE; a prototype on sample data so far
+services/api/     the workspace's handle on the API (studiolib/server.py), so Turborepo can start and test it
+                  `npm run dev` starts the API (:4780), the editor (:3000) and the classic interface (:5173) together
 studiolib/        projects, script parsing, delivery marks, voice.py (guide audio), and server.py, the local server behind the app (standard library only)
 studio            the command line; `./studio app` starts the app
 recorder/         recorder template, lib.js (pace and take measurement), tests

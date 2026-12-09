@@ -97,6 +97,20 @@ class Script(Base):
         phr = data['beats'][0]['pieces'][0]['phr']
         self.assertEqual([w[2] for w in phr[0]['w']], [0, 1, 1]); self.assertEqual(phr[-1]['p'], 0)
 
+    def test_the_editor_saves_one_lines_marks_and_picks_a_take(self):
+        from studiolib import server
+        p = self.make('## B1\nOne two three.\n\nFour five.\n', '## b01-p1\nOne two three.\n\n## b01-p2\nFour five.\n')
+        server.set_marks(p, 'b01-p1', 'One **two** /\nthree. //')
+        text = open(p.path('delivery')).read(); self.assertIn('## b01-p1\nOne **two** /\nthree. //\n\n## b01-p2\nFour five.', text)
+        data, problems, _ = script.build(project.load(p.root)); self.assertEqual(problems, []); self.assertEqual(data['beats'][0]['pieces'][0]['phr'][0]['p'], 1)
+        server.set_marks(p, 'b01-p2', 'Four **five.**'); self.assertTrue(open(p.path('delivery')).read().endswith('## b01-p2\nFour **five.**\n'))
+        self.assertRaises(server.Fail, server.set_marks, p, 'b09-p1', 'x')
+        os.makedirs(p.takes, exist_ok=True); seg = lambda i: dict(piece='b01-p1', start=0.2, end=1.0 + i)
+        put(os.path.join(p.takes, 'takes.json'), json.dumps(dict(picks={'b01-p1': 'b01-p1-t2'}, takes=[dict(id='b01-p1-t%d' % i, file='b01-p1-t%d.webm' % i, created=i, segments=[seg(i)]) for i in (1, 2)])))
+        server.pick_take(p, 'b01-p1', 'b01-p1-t1'); tk = server.takes_summary(p, ['b01-p1'])['lines']['b01-p1']
+        self.assertEqual((tk['use'], tk['start'], tk['length']), ('b01-p1-t1', 0.2, 1.8))
+        self.assertRaises(server.Fail, server.pick_take, p, 'b01-p2', 'b01-p1-t1')                      # a take of another line
+
     def test_lines_file_splits_by_sentence(self):
         lines = {'beats': {'1': {'title': 'T', 'lines': [{'kind': 'vo', 'graphic': 'Graphic 1', 'src': [0, 0, 2]}, {'kind': 'camera', 'src': [0, 2, 3]}]}}}
         data, problems, _ = script.build(self.make('## B1\nA b. C d. E f.\n', lines=lines))

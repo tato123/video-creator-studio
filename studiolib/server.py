@@ -1,6 +1,6 @@
 """The studio app's local server: `studio app`.
 
-It serves the web interface (app/dist) and gives it what a page cannot do on its own: read and write project folders
+It serves the web interface (apps/classic/dist) and gives it what a page cannot do on its own: read and write project folders
 anywhere on this machine, save takes from the recorder, run the edit and finishing tools, play results, open Finder.
 It listens on 127.0.0.1 only and refuses requests that do not come from its own pages.
 
@@ -13,6 +13,8 @@ It listens on 127.0.0.1 only and refuses requests that do not come from its own 
     POST   /api/p/<name>/draft                 draft delivery marks for lines that have none
     PUT    /api/p/<name>/settings              title, pace, sound, look
     GET|PUT /api/p/<name>/takes/<file>         take files and the takes log (the recorder saves through this)
+    POST   /api/p/<name>/pick                  {line, take}: which take of a line goes in the cut
+    PUT    /api/p/<name>/marks/<line>          {text}: one line's block of delivery.md
     GET    /api/p/<name>/out/<file>            a finished video
     GET|PUT /api/voice                         guide-voice settings (the API key goes in, never comes out); /voices /models /usage ask ElevenLabs
     GET    /api/p/<name>/voice                 which lines have guide audio, and what the rest would cost in characters
@@ -27,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import project, script, voice, words
 
 STUDIO = project.STUDIO
-DIST = os.path.join(STUDIO, 'app', 'dist')
+DIST = os.path.join(STUDIO, 'apps', 'classic', 'dist')
 SAFE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._ -]{0,120}$')
 MEDIA = ('.mp4', '.mov', '.webm', '.jpg', '.png', '.wav', '.m4a', '.mp3')
 JOBS, LOCK = {}, threading.Lock()
@@ -58,9 +60,33 @@ def takes_summary(p, ids):
         pick = next((t for t in mine if t['id'] == (log.get('picks') or {}).get(lid)), None)
         if not pick: kept = [t for t in mine if t.get('status') == 'keep']; pick = (kept or mine)[-1]
         seg = next(s for s in pick['segments'] if s.get('piece') == lid); st = pick.get('stats')
-        lines[lid] = dict(takes=len(mine), use=pick['id'], file=pick.get('file'), length=round(seg['end'] - seg['start'], 2),
+        lines[lid] = dict(takes=len(mine), use=pick['id'], file=pick.get('file'), start=seg['start'], length=round(seg['end'] - seg['start'], 2),
                           stats=st and dict(wpm=st['wpm'], target=st['target'], held=st['held'], n=st['n'], short=st['short'], skipped=st['skipped'], run=st['run']['words']))
     return dict(count=len(live), lines=lines, saved=log.get('saved'))
+
+
+def pick_take(p, lid, tid):
+    """Choose which take of a line the cut uses. The recorder keeps the same "picks" in takes.json."""
+    f = os.path.join(p.takes, 'takes.json')
+    try: log = project.read_json(f)
+    except (OSError, ValueError): raise Fail('This project has no takes yet.', 404)
+    if not any(t.get('id') == tid and t.get('status') != 'reject' and any(s.get('piece') == lid for s in t.get('segments', [])) for t in log.get('takes') or []):
+        raise Fail('%s is not a take of %s.' % (tid, lid), 404)
+    log.setdefault('picks', {})[lid] = tid; tmp = f + '.part'
+    with open(tmp, 'w') as fh: json.dump(log, fh, indent=1)
+    os.replace(tmp, f)
+
+
+def set_marks(p, lid, text):
+    """Replace one line's block in delivery.md (adding the file or the block if needed). Words are checked by script.build, as for the whole file."""
+    data, _, _ = script.build(p)
+    if lid not in {x['id'] for b in data['beats'] for x in b['pieces']}: raise Fail('No line %s in this script.' % lid, 404)
+    rows = [r.rstrip() for r in text.strip().split('\n') if r.strip() and not r.lstrip().startswith('#')]
+    if not rows: raise Fail('Write at least one phrase.')
+    f = p.path('delivery'); old = project.read(f) if os.path.exists(f) else script.format_delivery([])
+    block = '## %s\n%s\n' % (lid, '\n'.join(rows)); pat = re.compile(r'^##[ \t]+%s[ \t]*\n(?:(?!##[ \t]).*\n?)*' % re.escape(lid), re.M)
+    new = pat.sub(lambda m: block + ('\n' if m.group(0).endswith('\n\n') else ''), old, count=1) if pat.search(old) else old.rstrip('\n') + '\n\n' + block
+    with open(f, 'w') as fh: fh.write(new)
 
 
 def browser_lines(p):
@@ -304,6 +330,8 @@ class Handler(BaseHTTPRequestHandler):
                 f = os.path.join(p.takes if rest[0] == 'takes' else p.out, rest[1])
                 if meth in ('GET', 'HEAD'): return self.send_file(f)
                 if meth == 'PUT' and rest[0] == 'takes': self.receive_file(f); return self.send(200, dict(ok=True, bytes=os.path.getsize(f)))
+            if rest == ['pick'] and meth == 'POST': b = self.body(); pick_take(p, str(b.get('line') or ''), str(b.get('take') or '')); return self.send(200, detail(p))
+            if rest[:1] == ['marks'] and len(rest) == 2 and meth == 'PUT': set_marks(p, rest[1], str(self.body().get('text') or '')); return self.send(200, detail(p))
             if rest == ['voice'] and meth == 'GET': return self.send(200, voice.status(p))
             if rest[:1] == ['voice'] and len(rest) == 2:
                 if rest[1].endswith('.wav') and SAFE.match(rest[1]) and meth in ('GET', 'HEAD'): return self.send_file(p.path('work', 'voice', rest[1]))
@@ -316,7 +344,7 @@ class Handler(BaseHTTPRequestHandler):
     def static(self, path):
         if not os.path.isdir(DIST):
             return self.send(200, '<!doctype html><title>Video Creator Studio</title><body style="font:16px system-ui;padding:40px;background:#0E1014;color:#E9EBEF">'
-                                  '<h2>The interface has not been built yet</h2><p>In the studio folder run <code>make app</code> (or <code>cd app && npm install && npm run build</code>), then reload.</p>', 'text/html')
+                                  '<h2>The interface has not been built yet</h2><p>In the studio folder run <code>npm install</code> then <code>npm run build</code>, then reload.</p>', 'text/html')
         f = os.path.normpath(os.path.join(DIST, path.lstrip('/')))
         if not f.startswith(DIST) or not os.path.isfile(f): f = os.path.join(DIST, 'index.html')          # the interface does its own routing
         return self.send_file(f)
