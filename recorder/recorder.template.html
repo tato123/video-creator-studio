@@ -240,6 +240,9 @@ const fmt = (s) => { s = Math.max(0, s); return Math.floor(s / 60) + ':' + Strin
 const r3 = (x) => Math.round(x * 1000) / 1000;
 const ALL = LINES.map((l) => l.p), TOT = () => LIB.totals(ALL);
 const KEY = 'vcs-' + (DATA.name || 'project') + '-';                 // settings are kept per project
+const tell = (msg) => {                                // to the editor window that opened this one (same origin only); false when there is none
+  try { if (!window.opener || window.opener.closed) return false; window.opener.postMessage(Object.assign({ studio: DATA.name }, msg), location.origin); return true; } catch (e) { return false; }
+};
 const API = window.STUDIO_API || '';                 // set when the studio app serves this page: takes are saved by the app, straight into the project
 // the app's takes folder, shaped like the folder handle the browser gives for a folder on disk
 const serverDir = (base) => ({ getFileHandle: async (name) => ({
@@ -277,6 +280,7 @@ function main() {
     pace: loadPace(), last: null, guide: null };
   document.title = DATA.title + ' · recorder'; $('#brandTitle').textContent = DATA.title;
   window.__rec = S; // for debugging from the console
+  { const want = new URLSearchParams(location.search).get('line'), i = LINES.findIndex((l) => l.p.id === want); if (i >= 0) S.li = i; }   // ?line=b03-p2 from the editor
   const now = () => (performance.now() - S.t0) / 1000;
   const cur = () => LINES[S.li];
   const canFS = !!API || 'showDirectoryPicker' in window;
@@ -451,7 +455,7 @@ function main() {
     try {
       if (S.takesDir) { await writeFile(S.takesDir, take.file, blob); await writeFile(S.takesDir, take.id + '.json', side); }
       else { S.blobs[take.id] = blob; download(blob, take.file); download(new Blob([side], { type: 'application/json' }), take.id + '.json'); }
-      await saveLog();
+      await saveLog(); tell({ type: 'take', line: take.line, take: take.id });
       toast('Saved take ' + lineTakes(take.line).length + ' of this line (' + fmt(take.segments[0].end - take.segments[0].start) + ').');
     } catch (e) {
       S.blobs[take.id] = blob; download(blob, take.file); download(new Blob([side], { type: 'application/json' }), take.id + '.json');
@@ -649,6 +653,11 @@ function main() {
     if (API) {                                                       // served by the studio app: no folder to choose
       S.dir = { name: window.STUDIO_TAKES || 'the project' }; S.takesDir = serverDir(API + '/takes/'); $('#helpFolder').hidden = true; $('#helpListen').hidden = false;
       const bl = $('#backLink'); bl.href = window.STUDIO_BACK || '/'; bl.hidden = false;
+      bl.onclick = (e) => {                                          // opened from the editor: go back to that window, on the line we are at
+        const line = LINES[S.li] && LINES[S.li].p.id;
+        if (tell({ type: 'back', line })) { e.preventDefault(); try { window.opener.focus(); } catch (x) { /* the browser may refuse; closing brings it forward anyway */ } window.close(); return; }
+        bl.href = (window.STUDIO_BACK || '/') + (line ? '?line=' + encodeURIComponent(line) : '');
+      };
       await openTakes().catch((e) => banner('Could not reach the studio app: ' + e.message));
     }
     if (!canFS) { try { const j = JSON.parse(localStorage.getItem(KEY + 'takes') || 'null'); if (j && Array.isArray(j.takes)) { S.takes = j.takes; S.picks = j.picks || {}; } } catch (e) { /* ignore */ } }
