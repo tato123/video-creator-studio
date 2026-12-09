@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { api, ago, clock, Detail, Job, size, WordsStatus } from './api';
 import type { TabProps } from './Project';
 

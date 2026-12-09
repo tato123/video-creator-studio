@@ -10,7 +10,7 @@ export type Phrase = { w: Word[]; p: 0 | 1 | 2 };
 export type Piece = { id: string; text: string; kind: 'camera' | 'vo'; graphic: string; frame: string; note: string; phr: Phrase[]; free?: boolean };
 export type Beat = { n: number; id: string; title: string; time: string; pieces: Piece[] };
 export type TakeStats = { wpm: number; target: number; held: number; n: number; short: number; skipped: number; run: number };
-export type TakeLine = { takes: number; use: string; file: string; length: number; stats: TakeStats | null };
+export type TakeLine = { takes: number; use: string; file: string; start: number; length: number; stats: TakeStats | null };
 export type Steps = {
   analyze: number | null; align: number | null; plan: number | null; frames: number | null; graphics: number | null; clips: number;
   cut: number | null; looks: number | null; sound: number | null; has_graphics: boolean; has_frames: boolean; takes_log: number | null;
@@ -66,6 +66,8 @@ export const api = {
   saveText: (name: string, which: TextFile, text: string) => call<Detail>('PUT', p(name) + '/text/' + which, { text }),
   draft: (name: string) => call<Detail>('POST', p(name) + '/draft', {}),
   settings: (name: string, s: { title?: string; pace?: Partial<Pace>; sound?: string; look?: string }) => call<Detail>('PUT', p(name) + '/settings', s),
+  pick: (name: string, line: string, take: string) => call<Detail>('POST', p(name) + '/pick', { line, take }),
+  marks: (name: string, line: string, text: string) => call<Detail>('PUT', p(name) + '/marks/' + encodeURIComponent(line), { text }),
   run: (name: string, step: string, args: Record<string, unknown> = {}) => call<Job>('POST', p(name) + '/jobs', { step, args }),
   job: (id: string, from: number) => call<Job>('GET', '/api/jobs/' + id + '?from=' + from),
   stop: (id: string) => call<{ ok: boolean }>('DELETE', '/api/jobs/' + id),

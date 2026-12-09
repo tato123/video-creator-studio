@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router';
 import { api, ago, Detail } from './api';
 import { DeliveryTab, ScriptTab } from './Writing';
 import { RecordTab, ResultsTab, StepsTab } from './Steps';

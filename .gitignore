@@ -2,7 +2,9 @@
 .studio/
 # dependencies and downloaded models
 node_modules
-app/dist
+apps/*/dist
+apps/*/.output
+.turbo
 models
 __pycache__/
 *.pyc

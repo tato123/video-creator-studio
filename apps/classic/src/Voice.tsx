@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { api, count, Detail, Guide, VoiceModel, VoiceOption, VoiceSettings, VoiceStatus, VoiceUsage } from './api';
 import { JobPanel, useJob } from './Steps';
 
